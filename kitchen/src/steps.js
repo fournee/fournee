@@ -17,6 +17,8 @@
      sprinkles?: KitchenSprinkles.store(adapter),
      name?, client?, designColors?() → the design's colours (what the recipe falls back to),
      passOpts?, onChange?({ colours, type, sprinkles }), onPublished?(), flash?(msg, isError),
+     publishFor?: 'everyone' (default) | 'you'   who a Publish reaches. 'you' when each person of an app keeps their own
+                      look: the Expo wording then says so instead of "for everyone".
      handoff?: true   Expo gets "Take it with you": a plain summary of the look, Download recipe.json,
                       Copy instructions for Claude, and Load a recipe. For a look made where it can't be published to a
                       project (the catalog's playground), or to carry a look from one place to another.
@@ -43,6 +45,10 @@
     var spr = opts.sprinkles || null, frost = null, type = null, spec = null, expo = null, shell = null;
     var roleNames = G.roles().map(function (r) { return r.name; });
 
+    // who a Publish reaches: the whole project (the default), or only the person publishing (an app where each person keeps their own look)
+    var SAY = opts.publishFor === 'you'
+      ? { send: 'One Publish saves colour, type, spec and Sprinkles together, as your own look. Other people keep theirs.', done: 'Published. This is your look now.', draft: 'Draft saved. Your look stays as it is until you publish.' }
+      : { send: 'One Publish saves colour, type, spec and Sprinkles together, for everyone.', done: 'Published. Everyone sees this look now.', draft: 'Draft saved. Nothing changes for others until you publish.' };
     function standard() { var d = frost ? frost.draft() : {}; return d.standard || null; }
     function profile(id) { return id && K ? K.get(id) : null; }
     function recipe(std) {
@@ -305,7 +311,7 @@
     function mountExpo(el) {
       el.innerHTML = '<div class="mise-expo"><h3>Final check ' + tipi('Colour and type checked together against your spec. Anything that needs attention links back to the setting that causes it.') + '</h3>' +
         '<p class="mise-expo__against" data-against></p><div data-pass></div>' +
-        '<h3>Send it</h3><div class="mise-expo__send"><p>One Publish saves colour, type, spec and Sprinkles together, for everyone.</p>' +
+        '<h3>Send it</h3><div class="mise-expo__send"><p data-send>' + esc(SAY.send) + '</p>' +
         '<div class="mise-expo__acts"><button type="button" class="fr-btn" data-pub>Publish</button><button type="button" class="fr-btn fr-btn--ghost" data-savedraft>Save draft</button>' +
         '<button type="button" class="fr-link" data-startover>Start over from the design</button></div>' +
         '<p class="mise-expo__pending" data-pending hidden>You have changes that aren\'t published yet.</p>' +
@@ -370,10 +376,10 @@
         if (t.hasAttribute('data-pub')) {
           t.disabled = true; flash('Publishing…');
           frost.publish().then(function () { return type && type.publish(); }).then(function () { return spr && spr.publish(); })
-            .then(function () { flash('Published. Everyone sees this look now.'); refresh(); if (opts.onPublished) opts.onPublished(); }, function (err) { flash('Not published: ' + err.message, true); })
+            .then(function () { flash(SAY.done); refresh(); if (opts.onPublished) opts.onPublished(); }, function (err) { flash('Not published: ' + err.message, true); })
             .then(function () { t.disabled = false; });
         }
-        else if (t.hasAttribute('data-savedraft')) Promise.all([frost.save(), type ? type.save() : null]).then(function () { flash('Draft saved. Nothing changes for others until you publish.'); }, function (err) { flash('Not saved: ' + err.message, true); });
+        else if (t.hasAttribute('data-savedraft')) Promise.all([frost.save(), type ? type.save() : null]).then(function () { flash(SAY.draft); }, function (err) { flash('Not saved: ' + err.message, true); });
         else if (t.hasAttribute('data-startover')) { frost.reset(); (type ? type.reset() : Promise.resolve()).then(function () { changed(); flash('Back to the design\'s colours and type. Publish to keep it.'); }); }
       });
       refresh();

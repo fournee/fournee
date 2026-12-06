@@ -51,6 +51,7 @@
     type: { store: FontdantPanel.createStore(adapter), fontShelf: FontdantPanel.createShelf(adapter), client: client, baseUrl: '/fontdant/fonts', metricsUrl: '/fontdant/dist/metrics.js' },
     sprinkles: spr, name: 'test', client: client, designColors: function () { return FrostingTokens.light; },
     handoff: true, handoffName: 'Corner Bakery',
+    publishFor: new URLSearchParams(location.search).get('for') || undefined,      // ?for=you: each person keeps their own look
     onChange: function () { window.__changes++; },
     onPublished: function () { window.__published++; },
   });

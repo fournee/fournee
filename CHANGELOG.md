@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Panel: a look per person.** `KitchenSteps.mount` takes `publishFor: 'you'` for apps where each person keeps their own
+  look. Expo then says "as your own look. Other people keep theirs." and "Published. This is your look now." instead of
+  "for everyone". The default is unchanged.
+- **Docs: how Fournée appears in an app.** [docs/app-reference.md](docs/app-reference.md) describes the one shape an app
+  uses when it lets people change the look: the top-right button, the right-hand drawer, the whole four-step panel, and how
+  to wire it. The Claude skill and the global rule written by `Install-Fournee-Everywhere.bat` now point to it.
+
 ## v1.5.0 · 14 Nov 2026
 
 Additive only: four new colour roles and ten new readability contracts; no existing role, contract, preset look or

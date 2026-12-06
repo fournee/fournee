@@ -145,7 +145,7 @@ Code-level names keep their original `mise` prefix for compatibility: `MiseApply
 - A new project: bring Fournee in first, before writing any styles.
 
 ## The panel (projects that offer theming)
-Use kitchen's four-step panel (`kitchen/src/steps.js`, `KitchenSteps.mount`): **1 Frosting** (colour) - **2 Fontdant** (type) - **3 Spec** (the standard the look is held to; House spec by default, Sprinkles here) - **4 Expo** (colour and type checked together, with links back to fixes), and **one Publish** for all of it. Do not build a separate colour or font picker. Where a look can't be published to a project (a playground such as the catalog's four-step page), pass `handoff: true`: Expo then offers **Take it with you** (a plain summary, Download recipe.json, Copy instructions for Claude, Load a recipe). A recipe.json from there becomes a project's `type/recipe.json`; then run its `type/build-type.mjs`.
+Use kitchen's four-step panel (`kitchen/src/steps.js`, `KitchenSteps.mount`): **1 Frosting** (colour) - **2 Fontdant** (type) - **3 Spec** (the standard the look is held to; House spec by default, Sprinkles here) - **4 Expo** (colour and type checked together, with links back to fixes), and **one Publish** for all of it. Do not build a separate colour or font picker. Where a look can't be published to a project (a playground such as the catalog's four-step page), pass `handoff: true`: Expo then offers **Take it with you** (a plain summary, Download recipe.json, Copy instructions for Claude, Load a recipe). A recipe.json from there becomes a project's `type/recipe.json`; then run its `type/build-type.mjs`. **How it appears in an app** (what "built around Fournee" means): one small icon button at the top right of the top bar, titled "Fournee settings" (the bread mark, or a paint palette if asked), opens a drawer on the right, 840px wide with a draggable left edge, holding a "Look" section with the whole four-step panel; the page changes live and nothing is kept until Publish. Publish is for everyone by default; pass `publishFor: 'you'` where each person keeps their own look. Wiring, sizes and the full list: `docs/app-reference.md` in the repo. Reference apps on the maintainer's machine: Front Desk (Svelte) and Sifter (plain JavaScript); copy from them before building it again.
 
 ## Source of truth
 - Local repo: {{REPO}} (GitHub fournee/fournee). Prefer it over this snapshot when reachable.
@@ -220,6 +220,7 @@ Use kitchen's four-step panel (`kitchen/src/steps.js`, `KitchenSteps.mount`): **
             'All UI, styling and theming work takes colour from Frosting role tokens (`--fr-*`) and type from Fontdant roles, steps and faces (`--fd-*`, `.fd-*`): never hard-coded colours, font sizes or font stacks; nothing under 12px; fonts self-hosted from Fournee.',
             'Full rules and token lists: the "fournee" skill (~/.claude/skills/fournee/SKILL.md). Use it for any front-end or typography work.',
             "Source of truth: $repoFwd (GitHub fournee/fournee)",
+            "A project 'built around Fournee' gets the top-right Fournee settings button, the right-hand drawer and the whole four-step panel: follow $repoFwd/docs/app-reference.md (reference apps: Front Desk, Sifter).",
             '<!-- FOURNEE:END -->'
         ) -join $nl)
 

@@ -61,6 +61,9 @@ On Windows you can also double-click `scripts/try-the-panel.cmd`.
 
 React, Svelte, Electron and Python apps have their own wrappers: see [delivery/README.md](delivery/README.md).
 
+**Letting people change the look inside your app?** There is one shape for that: a small button at the top right, a
+drawer on the right, and the whole four-step panel inside it. See [docs/app-reference.md](docs/app-reference.md).
+
 > **A note on names:** Fournée was first built under the working name *Mise*. Code-level names keep that prefix for
 > compatibility (`MiseApply`, `.mise-*` classes, `mise.js`, `mise-type.css`, the `mise/` output folder). They are
 > part of Fournée's API, not a separate project.

@@ -214,6 +214,21 @@ for (const name of only ? [only] : ['chromium', 'firefox']) {
   }
   const errs = await page.evaluate(() => window.__errors);
   ok(!errs.length, 'no page errors: ' + errs);
+
+  // who a Publish reaches: everyone by default; publishFor: 'you' says it is the person's own look, on the page and after Publish
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.evaluate(() => localStorage.clear());
+  for (const [query, send, done] of [['', /for everyone\.$/, /Everyone sees this look now/], ['?for=you', /as your own look\. Other people keep theirs\.$/, /This is your look now/]]) {
+    await page.goto(base + '/kitchen/test/steps.html' + query);
+    await page.waitForFunction(() => window.steps && document.querySelector('.fr-pal__card[data-pick]'));
+    await page.evaluate(() => window.steps.ready);
+    await page.evaluate(() => window.steps.show('expo'));
+    ok(send.test(await page.$eval('[data-body="expo"] [data-send]', (e) => e.textContent)), `Expo says who a Publish reaches (${query || 'default'})`);
+    await page.click('[data-body="expo"] [data-pub]');
+    await page.waitForFunction(() => window.__published === 1);
+    ok(done.test(await page.$eval('[data-body="expo"] [data-flash]', (e) => e.textContent)), `the Published message says who sees it (${query || 'default'})`);
+    await page.evaluate(() => localStorage.clear());
+  }
   await page.evaluate(() => localStorage.clear());
   await browser.close();
   console.log((failures ? 'FAIL' : 'PASS') + `: the Fournée steps in ${name}`);
