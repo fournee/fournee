@@ -1,7 +1,30 @@
 # Changelog
 
-## Unreleased
+## v1.6.0 · 21 Dec 2026
 
+Additive only: one new `case` value and two new panel features; no existing role, contract, preset look or library entry
+changes value. Thanks to Vienne (kfavkrs), who asked for all three (#4, #5, #6) and fixed #1 to #3.
+
+- **Fontdant: Fine-tune one style at a time (#5).** The folded "Fine-tune" section in the Fontdant tab (closed by default,
+  so the tab looks the same until you open it) now holds the whole scale (size steps and weights, as before) and **One
+  style**: pick Display, Heading, Body, UI, Caption, Eyebrow, Mono or Metric and set its face, weight, size, line spacing,
+  letter spacing and case, with plain labels. Clicking a line in the live preview opens it on that style. It writes
+  `look.roles` exactly as a hand-edited `recipe.json` would, and a field set back to its default is no override. A style's
+  other sizes follow it (the #2 fix), and the editor says which sizes keep their own value. Each changed field has a ↺, the
+  summary says "· 2 styles changed" even while folded, and the readability checks that fail show right under the fields.
+- **Fontdant: `case: "capitalize"`, shown as "Each Word" (#4).** The first letter of every word is a capital
+  (`text-transform: capitalize`). It is not real title case ("The Art Of Baking"): CSS cannot keep small words small, so the
+  name says what it does. Written by the build, the live CSS, role overrides and extension roles; it fails no check.
+- **Playground: Take it with you (#6).** The playground (`npm run playground`) gets the same block as the catalog's Expo,
+  under The pass: a summary, Download recipe.json, Copy instructions for Claude, and Load a recipe. It is now one piece of
+  code, `KitchenSteps.handoff(el, { name, recipe, summary, load })`, that Expo and the playground both mount.
+- **Fix: a role's `face` override reaches the CSS (#1, Vienne).** It was checked but never written to the page.
+- **Fix: a base role's override reaches its sizes (#2, Vienne).** `roles.heading.weight: 700` made the checks pass for
+  every heading size while the page kept their defaults; the CSS now writes the inherited value to each step and variant
+  that does not set that field itself.
+- **Fix: adding a whole Google Fonts download (#3, Vienne).** Add a font now builds the entry from the variable file and
+  drops the static files it covers (about 1 MB of duplicates in Josefin Sans), and reads Thin and ExtraLight as 100 and 200
+  from the style name when the font says 250 for both.
 - **Panel: a look per person.** `KitchenSteps.mount` takes `publishFor: 'you'` for apps where each person keeps their own
   look. Expo then says "as your own look. Other people keep theirs." and "Published. This is your look now." instead of
   "for everyone". The default is unchanged.
