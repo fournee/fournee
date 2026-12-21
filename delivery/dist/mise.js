@@ -1639,7 +1639,7 @@
   "features": {
     "about": "Boolean flags any role, step or variant may set.",
     "tnum": "font-variant-numeric: tabular-nums",
-    "case": "text-transform: upper | lower | none",
+    "case": "text-transform: upper | lower | capitalize (Each Word: the first letter of every word) | none",
     "italic": "font-style: italic",
     "strong": "one weight dial up"
   },
@@ -2516,7 +2516,7 @@
       if (face != null) v('family', 'var(--' + p + '-face-' + face + ')');
       if (lead != null) v('leading', lead);
       if (tr != null) v('tracking', tr);
-      if (o.case != null) v('transform', o.case === 'upper' ? 'uppercase' : o.case === 'lower' ? 'lowercase' : 'none');
+      if (o.case != null) v('transform', o.case === 'upper' ? 'uppercase' : o.case === 'lower' ? 'lowercase' : o.case === 'capitalize' ? 'capitalize' : 'none');
       if (o.italic != null) v('style', o.italic ? 'italic' : 'normal');
       if (o.tnum != null) v('numeric', o.tnum ? 'tabular-nums' : 'normal');
     }
@@ -2589,7 +2589,7 @@
         push('leading', String(at(r.leading == null ? 1.3 : r.leading, m)));
         push('tracking', String(at(r.tracking == null ? '0' : r.tracking, m)));
         push('numeric', r.tnum ? 'tabular-nums' : 'normal');
-        push('transform', r.case === 'upper' ? 'uppercase' : r.case === 'lower' ? 'lowercase' : 'none');
+        push('transform', r.case === 'upper' ? 'uppercase' : r.case === 'lower' ? 'lowercase' : r.case === 'capitalize' ? 'capitalize' : 'none');
         push('style', r.italic ? 'italic' : 'normal');
       });
       classes.push('.' + p + '-' + n + ' {\n  font-family: var(--' + p + '-' + n + '-family); font-size: var(--' + p + '-' + n + '-size); font-weight: var(--' + p + '-' + n + '-weight);\n  line-height: var(--' + p + '-' + n + '-leading); letter-spacing: var(--' + p + '-' + n + '-tracking); font-variant-numeric: var(--' + p + '-' + n + '-numeric);\n  text-transform: var(--' + p + '-' + n + '-transform); font-style: var(--' + p + '-' + n + '-style); font-synthesis: none;' + (at(face, T.defaultMode) === 'mono' ? ' overflow-wrap: anywhere;' : '') + '\n}');

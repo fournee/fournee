@@ -43,7 +43,7 @@ function style(role, over, mode) {
     leading: String(forMode(s.leading, mode)),
     tracking: forMode(s.tracking, mode),
     numeric: s.tnum ? 'tabular-nums' : 'normal',
-    transform: s.case === 'upper' ? 'uppercase' : s.case === 'lower' ? 'lowercase' : 'none',
+    transform: s.case === 'upper' ? 'uppercase' : s.case === 'lower' ? 'lowercase' : s.case === 'capitalize' ? 'capitalize' : 'none',
     style: s.italic ? 'italic' : 'normal',
     coarseFloor: s.coarseFloor || null,
     measure: s.measure || null,

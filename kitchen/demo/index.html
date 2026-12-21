@@ -21,6 +21,7 @@
   .pg-bar button { font: inherit; background: transparent; color: var(--fr-text); border: 1px solid var(--fr-control-border); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
   .pg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 620px); min-height: calc(100vh - 44px); }
   .pg-site { min-width: 0; border-right: 1px solid var(--fr-border); }
+  .pg-handoff { margin-top: 16px; }
   .pg-panel { min-width: 0; padding: 16px; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto; }
   @media (max-width: 1100px) { .pg { grid-template-columns: 1fr; } .pg-site { border-right: 0; border-bottom: 1px solid var(--fr-border); } .pg-panel { position: static; max-height: none; } }
 
@@ -133,9 +134,11 @@
 <script src="/kitchen/src/pass.js"></script>
 <script src="/kitchen/src/passview.js"></script>
 <script src="/kitchen/src/shell.js"></script>
+<script src="/kitchen/src/steps.js"></script>
 <script>
   /* The playground wiring, the same as a project would do it: one kitchen store (localStorage here), the three
-     tabs, Sprinkles with a draft that the Publish buttons publish, and the on-page High contrast switch. */
+     tabs, Sprinkles with a draft that the Publish buttons publish, the on-page High contrast switch, and under The pass
+     "Take it with you" (the catalog's block, KitchenSteps.handoff): the look as recipe.json, instructions for Claude, Load. */
   var NS = 'mise-playground', CLIENT = 'Corner Bakery';
   var adapter = KitchenStore.localStorageAdapter(NS);
   var colorStore = FrostingStore.createStore(FrostingStore.localStorageAdapter(NS), FrostingTokens.light);
@@ -159,6 +162,38 @@
     applySprinkles(); if (!window.shell) return;
     if (shell.tab('pass')) shell.tab('pass').refresh(); else badge(KitchenPass.run(recipe()));
     if (window.spr) spr.refresh();
+    if (window.handoff) handoff.refresh();
+  }
+  /* Take it with you needs the colour and type drafts, so it mounts those tabs (quietly) if they were never opened */
+  var mounting = false;
+  function mountAll() {
+    if (mounting || (shell.tab('frosting') && shell.tab('fontdant'))) return;
+    mounting = true;
+    try { var back = shell.active(); if (!shell.tab('frosting')) shell.show('frosting'); if (!shell.tab('fontdant')) shell.show('fontdant'); shell.show(back); } finally { mounting = false; }
+  }
+  function handoffOpen() { var d = document.querySelector('.pg-handoff [data-handoff]'); return !!(d && d.open); }
+  function named(n) { if (handoffOpen()) mountAll(); var r = recipe(); r.name = r.client = String(n || CLIENT).slice(0, 40); return r; }
+  function summary(n) {
+    var r = named(n), c = r.frosting.colors, t = r.fontdant || {}, faces = FontdantFonts.facesOf(t), res = KitchenPass.run(recipe());
+    var fam = function (id) { var e = FontdantFonts.entryOf(id); return e ? e.family : (id || '?'); };
+    var styles = Object.keys(t.roles || {});
+    return [
+      'Name: ' + r.name,
+      'Colours: ' + r.scheme + ' · background ' + c.bg + ' · surface ' + c.surface + ' · text ' + c.text + ' · accent ' + c.accent + ' · button ' + c.button,
+      'Type: ' + fam(faces.display) + ' (headings) / ' + fam(faces.text) + ' (text) / ' + fam(faces.mono) + ' (mono) · ' + (t.mode || FontdantTokens.defaultMode) + ' mode' + (t.scaling && t.scaling !== 1 ? ' · size ×' + t.scaling : '') + (styles.length ? ' · styles changed: ' + styles.join(', ') : ''),
+      'Sprinkles: ' + (r.sprinkles ? 'on (the designed greys)' : 'off (Plain: quiet text at 7:1)'),
+      'Check: ' + (res.summary.hard ? res.summary.hard + ' failing' : 'passes') + (res.summary.warn ? ' · ' + res.summary.warn + ' warning' + (res.summary.warn > 1 ? 's' : '') : ''),
+    ].join('\n');
+  }
+  function load(obj) {
+    if (!obj || typeof obj !== 'object' || !obj.frosting) throw new Error('that file has no Fournée recipe in it');
+    var r = KitchenRecipe.clean(obj, { colors: FrostingTokens.light });
+    mountAll();
+    shell.tab('frosting').setDraft(Object.assign({}, colors(), r.frosting.colors), 'Loaded: ' + r.name);
+    shell.tab('fontdant').wear(JSON.parse(JSON.stringify(r.fontdant || {})));
+    if (sprStore.draft() !== r.sprinkles) sprStore.set(r.sprinkles);
+    changed();
+    return r;
   }
   function publishSprinkles() { return sprStore.publish().then(changed); }
 
@@ -172,7 +207,11 @@
           return FontdantPanel.mount(el, { store: FontdantPanel.createStore(adapter), fontShelf: FontdantPanel.createShelf(adapter), client: CLIENT, domain: 'cornerbakery.example',
             baseUrl: '/fontdant/fonts', metricsUrl: '/fontdant/dist/metrics.js', onChange: changed, onPublish: publishSprinkles, onReset: function () { return sprStore.reset().then(changed); } });
         } },
-      { id: 'pass', label: 'The pass', mount: function (el) { return KitchenPassView.mount(el, { recipe: recipe, specimenUrl: '/kitchen/src/specimen.html', onResult: badge }); } },
+      { id: 'pass', label: 'The pass', mount: function (el) {
+          var pv = el.appendChild(document.createElement('div')), ho = el.appendChild(document.createElement('div')); ho.className = 'pg-handoff';
+          window.handoff = KitchenSteps.handoff(ho, { name: CLIENT, recipe: named, summary: summary, load: load });
+          return KitchenPassView.mount(pv, { recipe: recipe, specimenUrl: '/kitchen/src/specimen.html', onResult: badge });
+        } },
     ],
   });
   /* the colours' Publish button publishes Sprinkles too (it is part of how the colours look) */

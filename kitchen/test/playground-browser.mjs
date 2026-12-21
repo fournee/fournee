@@ -66,6 +66,37 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-tab="pass"]').textContent.match(/ok|warn|failing/), null, { timeout: 15000 });
       expect(true);
 
+      // Fine-tune: clicking a line in the preview opens One style on it; Each Word reaches the page; the summary counts it
+      await page.click('[data-tab="fontdant"]');
+      expect(await page.evaluate(() => !document.querySelector('[data-fine]').open), bt + ': Fine-tune starts folded');
+      await page.click('[data-preview] [data-fd-role="heading"]');
+      expect(await page.evaluate(() => document.querySelector('[data-fine]').open && document.querySelector('[data-stylerole="heading"]').getAttribute('aria-pressed') === 'true'), bt + ': clicking the preview headline opens Fine-tune on Heading');
+      await page.selectOption('[data-rolefield="case"]', 'capitalize');
+      const tf = await page.evaluate(() => getComputedStyle(document.querySelector('.cb-hero h1')).textTransform);
+      expect(tf === 'capitalize', bt + ': Each Word reaches the bakery headline', tf);
+      expect(/1 style changed/.test(await page.textContent('[data-finesum]')), bt + ': the Fine-tune summary says 1 style changed');
+      await page.click('[data-stylerole="eyebrow"]');
+      await page.evaluate(() => { const i = document.querySelector('[data-rolefield="tracking"]'); i.value = '0.02'; i.dispatchEvent(new Event('change', { bubbles: true })); });
+      expect(/Uppercase tracking/.test(await page.textContent('[data-styles]')) && /2 styles changed/.test(await page.textContent('[data-finesum]')), bt + ': tight uppercase tracking shows the check right in the editor');
+      await page.click('[data-fieldreset="tracking"]');
+      expect(await page.evaluate(() => JSON.stringify(shell.tab('fontdant').draft().roles)) === '{"heading":{"case":"capitalize"}}', bt + ': ↺ puts one field back', await page.evaluate(() => JSON.stringify(shell.tab('fontdant').draft().roles)));
+
+      // Take it with you (#6): the playground can download the look as recipe.json and load it back
+      await page.click('[data-tab="pass"]');
+      await page.click('.pg-handoff [data-handoff] > summary');
+      const sum = await page.textContent('[data-hsummary]');
+      expect(/Name: Corner Bakery/.test(sum) && /styles changed: heading/.test(sum), bt + ': the playground summary names the look and its changed styles', sum);
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-hdownload]')]);
+      expect(dl.suggestedFilename() === 'corner-bakery.recipe.json', bt + ': recipe file name', dl.suggestedFilename());
+      const recText = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8'), rec = JSON.parse(recText);
+      expect(rec.fontdant && rec.fontdant.roles && rec.fontdant.roles.heading.case === 'capitalize' && rec.frosting.colors.bg, bt + ': the recipe carries colours and the changed style');
+      await page.click('[data-tab="fontdant"]'); await page.click('[data-stylesreset]');
+      expect(await page.evaluate(() => !shell.tab('fontdant').draft().roles), bt + ': Reset all styles clears them');
+      await page.click('[data-tab="pass"]');
+      await page.setInputFiles('.pg-handoff [data-hload]', { name: 'corner-bakery.recipe.json', mimeType: 'application/json', buffer: Buffer.from(recText) });
+      await page.waitForFunction(() => (shell.tab('fontdant').draft().roles || {}).heading, null, { timeout: 5000 }).catch(() => {});
+      expect(await page.evaluate(() => getComputedStyle(document.querySelector('.cb-hero h1')).textTransform) === 'capitalize', bt + ': Load a recipe brings the style back');
+
       // High contrast switch
       await page.click('.mise-contrast');
       expect(await page.getAttribute('html', 'data-mise-contrast') === 'more', bt + ': High contrast switch sets the page to more');
@@ -86,5 +117,5 @@ try {
     results.push(bt + (fails === before ? ' ✓' : ' ✗'));
   }
 } finally { srv.kill(); }
-console.log(fails ? `FAIL: ${fails} playground failures (${results.join(', ')})` : `PASS: the playground: server, sample page, three tabs, Sprinkles publish, High contrast, start over, 390px (${results.join(', ')})`);
+console.log(fails ? `FAIL: ${fails} playground failures (${results.join(', ')})` : `PASS: the playground: server, sample page, three tabs, Sprinkles publish, Fine-tune styles, Take it with you, High contrast, start over, 390px (${results.join(', ')})`);
 if (fails) process.exitCode = 1;

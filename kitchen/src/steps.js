@@ -316,17 +316,9 @@
         '<button type="button" class="fr-link" data-startover>Start over from the design</button></div>' +
         '<p class="mise-expo__pending" data-pending hidden>You have changes that aren\'t published yet.</p>' +
         '<p class="mise-expo__flash" data-flash role="status"></p><p class="mise-expo__hint">Closing without publishing puts the published look back.</p></div>' +
-        (opts.handoff ? '<details class="mise-expo__handoff" data-handoff><summary>Take it with you ' + tipi('For a project or client that isn\'t hooked up to Fournée yet: a summary to read or send, the recipe file a project builds from, ready-made instructions for Claude, and a way to load a saved recipe back in.') + '</summary>' +
-          '<label class="mise-expo__name">Name <input type="text" maxlength="40" data-hname value="' + esc(opts.handoffName || 'My look') + '"></label>' +
-          '<h4>Summary</h4><pre class="mise-expo__summary" data-hsummary></pre>' +
-          '<div class="mise-expo__acts"><button type="button" class="fr-btn fr-btn--ghost" data-hdownload>Download recipe.json</button>' +
-          '<button type="button" class="fr-btn fr-btn--ghost" data-hcopy>Copy instructions for Claude</button></div>' +
-          '<textarea class="mise-expo__prompt" readonly rows="6" data-hprompt aria-label="Instructions for Claude"></textarea>' +
-          '<h4>Load a recipe</h4><p class="mise-expo__hint">Bring a saved recipe.json back in to keep working on it. It\'s a draft until you publish.</p>' +
-          '<input type="file" accept=".json,application/json" data-hload aria-label="Load a recipe file"><p class="mise-expo__flash" data-hnote role="status"></p></details>' : '') +
+        (opts.handoff ? '<div data-handoffslot></div>' : '') +
         '</div>';
       var against = el.querySelector('[data-against]'), fl = el.querySelector('[data-flash]'), pend = el.querySelector('[data-pending]');
-      var hand = el.querySelector('[data-handoff]');
       var view = root.KitchenPassView.mount(el.querySelector('[data-pass]'), {
         recipe: function () { return recipe(); }, passOpts: Object.assign({ standard: undefined }, opts.passOpts || {}), samples: true,
         onPick: function (r) { go(r.where); }, onResult: badgeExpo,
@@ -334,43 +326,9 @@
       function flash(msg, bad) { fl.textContent = msg; fl.classList.toggle('is-error', !!bad); clearTimeout(flash.t); flash.t = setTimeout(function () { fl.textContent = ''; }, bad ? 8000 : 4000); if (opts.flash) opts.flash(msg, bad); }
       function pending() { return !!((frost && frost.pending && frost.pending()) || (type && type.pending && type.pending()) || (spr && spr.pending())); }
       function refresh() { var p = profile(standard()); against.textContent = 'Against: ' + (p ? p.label : HOUSE.label); pend.hidden = !pending(); view.refresh(); paintHand(); }
-      /* Take it with you */
-      function name() { var i = hand && hand.querySelector('[data-hname]'); return (i && i.value.trim()) || 'My look'; }
-      function paintHand() {
-        if (!hand) return;
-        hand.querySelector('[data-hsummary]').textContent = summary(name());
-        hand.querySelector('[data-hprompt]').value = prompt(name());
-      }
-      function fileName() { return name().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'look'; }
-      if (hand) {
-        hand.addEventListener('input', function (e) { if (e.target.hasAttribute('data-hname')) paintHand(); });
-        hand.addEventListener('click', function (e) {
-          var t = e.target.closest && e.target.closest('button'); if (!t) return;
-          if (t.hasAttribute('data-hdownload')) {
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([JSON.stringify(named(name()), null, 2) + '\n'], { type: 'application/json' }));
-            a.download = fileName() + '.recipe.json'; document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-            note('Downloaded ' + fileName() + '.recipe.json.');
-          } else if (t.hasAttribute('data-hcopy')) {
-            var ta = hand.querySelector('[data-hprompt]'), text = ta.value;
-            var done = function () { note('Copied. Paste it into any Claude session.'); };
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { ta.select(); document.execCommand('copy'); done(); });
-            else { ta.select(); document.execCommand('copy'); done(); }
-          }
-        });
-        hand.addEventListener('change', function (e) {
-          if (!e.target.hasAttribute('data-hload') || !e.target.files.length) return;
-          var file = e.target.files[0];
-          file.text().then(function (txt) {
-            var r = load(JSON.parse(txt));
-            hand.querySelector('[data-hname]').value = r.name; paintHand();
-            note('Loaded "' + r.name + '". It\'s on the page as a draft; publish to keep it.');
-          }).catch(function (err) { note('Couldn\'t load that file: ' + (err && err.message ? err.message : 'not a recipe'), true); });
-          e.target.value = '';
-        });
-      }
-      function note(msg, bad) { var n = hand.querySelector('[data-hnote]'); n.textContent = msg; n.classList.toggle('is-error', !!bad); clearTimeout(note.t); note.t = setTimeout(function () { n.textContent = ''; }, bad ? 8000 : 5000); }
+      /* Take it with you (the same block the playground mounts: KitchenSteps.handoff) */
+      var hand = opts.handoff ? handoff(el.querySelector('[data-handoffslot]'), { name: opts.handoffName, recipe: named, summary: summary, load: load }) : null;
+      function paintHand() { if (hand) hand.refresh(); }
       el.addEventListener('click', function (e) {
         var t = e.target.closest && e.target.closest('button'); if (!t) return;
         if (t.hasAttribute('data-pub')) {
@@ -401,13 +359,6 @@
         'Check: ' + (res.summary.hard ? res.summary.hard + ' failing' : 'passes') + (res.summary.warn ? ' · ' + res.summary.warn + ' warning' + (res.summary.warn > 1 ? 's' : '') : '') + (res.summary.info ? ' · ' + res.summary.info + ' note' + (res.summary.info > 1 ? 's' : '') : ''),
       ].join('\n');
     }
-    function prompt(n) {
-      return 'Apply this Fournée look to <project>. Use the fournee skill (source of truth: your local clone of the Fournée repo).\n' +
-        '1. Make it the project\'s Fournée recipe: type/recipe.json (or the values in type/make-recipe.mjs), then run type/build-type.mjs against that Fournée clone. A project without Fournée yet gets the usual recipe + build-type.mjs setup first.\n' +
-        '2. Colours only from Frosting roles (--fr-*), type only from Fontdant steps and faces (--fd-*, .fd-*); fonts self-hosted.\n' +
-        '3. Check it with the pass against the recipe\'s spec and show me before/after screenshots before merging or deploying.\n\n' +
-        summary(n) + '\n\nRecipe:\n```json\n' + JSON.stringify(named(n), null, 2) + '\n```\n';
-    }
     function load(obj) {
       if (!obj || typeof obj !== 'object' || !obj.frosting) throw new Error('that file has no Fournée recipe in it');
       var r = R.clean(obj, { colors: opts.designColors ? opts.designColors() : (frost ? frost.draft() : {}) });
@@ -426,7 +377,62 @@
       summary: function (n) { return summary(n); }, load: load };
   }
 
-  var api = { mount: mount, STEPS: STEPS };
+  /* ── Take it with you ── a look carried out of the panel: a plain summary, Download recipe.json, instructions for
+     Claude, and Load a recipe. Expo mounts it (opts.handoff); so does the playground, whose drawer has no Expo.
+     handoff(el, { name?, recipe(name) → a clean recipe with that name, summary(name) → text, load(recipe) → the loaded recipe })
+     → { refresh() }   call refresh() when the look changes */
+  function handoff(el, o) {
+    el.innerHTML = '<details class="mise-expo__handoff" data-handoff><summary>Take it with you ' + tipi('For a project or client that isn\'t hooked up to Fournée yet: a summary to read or send, the recipe file a project builds from, ready-made instructions for Claude, and a way to load a saved recipe back in.') + '</summary>' +
+      '<label class="mise-expo__name">Name <input type="text" maxlength="40" data-hname value="' + esc(o.name || 'My look') + '"></label>' +
+      '<h4>Summary</h4><pre class="mise-expo__summary" data-hsummary></pre>' +
+      '<div class="mise-expo__acts"><button type="button" class="fr-btn fr-btn--ghost" data-hdownload>Download recipe.json</button>' +
+      '<button type="button" class="fr-btn fr-btn--ghost" data-hcopy>Copy instructions for Claude</button></div>' +
+      '<textarea class="mise-expo__prompt" readonly rows="6" data-hprompt aria-label="Instructions for Claude"></textarea>' +
+      '<h4>Load a recipe</h4><p class="mise-expo__hint">Bring a saved recipe.json back in to keep working on it. It\'s a draft until you publish.</p>' +
+      '<input type="file" accept=".json,application/json" data-hload aria-label="Load a recipe file"><p class="mise-expo__flash" data-hnote role="status"></p></details>';
+    var hand = el.querySelector('[data-handoff]');
+    function name() { var i = hand.querySelector('[data-hname]'); return (i && i.value.trim()) || 'My look'; }
+    function fileName() { return name().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'look'; }
+    function prompt(n) {
+      return 'Apply this Fournée look to <project>. Use the fournee skill (source of truth: your local clone of the Fournée repo).\n' +
+        '1. Make it the project\'s Fournée recipe: type/recipe.json (or the values in type/make-recipe.mjs), then run type/build-type.mjs against that Fournée clone. A project without Fournée yet gets the usual recipe + build-type.mjs setup first.\n' +
+        '2. Colours only from Frosting roles (--fr-*), type only from Fontdant steps and faces (--fd-*, .fd-*); fonts self-hosted.\n' +
+        '3. Check it with the pass against the recipe\'s spec and show me before/after screenshots before merging or deploying.\n\n' +
+        o.summary(n) + '\n\nRecipe:\n```json\n' + JSON.stringify(o.recipe(n), null, 2) + '\n```\n';
+    }
+    function refresh() { hand.querySelector('[data-hsummary]').textContent = o.summary(name()); hand.querySelector('[data-hprompt]').value = prompt(name()); }
+    function note(msg, bad) { var n = hand.querySelector('[data-hnote]'); n.textContent = msg; n.classList.toggle('is-error', !!bad); clearTimeout(note.t); note.t = setTimeout(function () { n.textContent = ''; }, bad ? 8000 : 5000); }
+    hand.addEventListener('toggle', refresh);
+    hand.addEventListener('input', function (e) { if (e.target.hasAttribute('data-hname')) refresh(); });
+    hand.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('button'); if (!t) return;
+      if (t.hasAttribute('data-hdownload')) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(o.recipe(name()), null, 2) + '\n'], { type: 'application/json' }));
+        a.download = fileName() + '.recipe.json'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        note('Downloaded ' + fileName() + '.recipe.json.');
+      } else if (t.hasAttribute('data-hcopy')) {
+        refresh(); var ta = hand.querySelector('[data-hprompt]'), text = ta.value;
+        var done = function () { note('Copied. Paste it into any Claude session.'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { ta.select(); document.execCommand('copy'); done(); });
+        else { ta.select(); document.execCommand('copy'); done(); }
+      }
+    });
+    hand.addEventListener('change', function (e) {
+      if (!e.target.hasAttribute('data-hload') || !e.target.files.length) return;
+      var file = e.target.files[0];
+      file.text().then(function (txt) {
+        var r = o.load(JSON.parse(txt));
+        hand.querySelector('[data-hname]').value = r.name; refresh();
+        note('Loaded "' + r.name + '". It\'s on the page as a draft; publish to keep it.');
+      }).catch(function (err) { note('Couldn\'t load that file: ' + (err && err.message ? err.message : 'not a recipe'), true); });
+      e.target.value = '';
+    });
+    return { refresh: refresh };
+  }
+
+  var api = { mount: mount, STEPS: STEPS, handoff: handoff };
   root.KitchenSteps = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

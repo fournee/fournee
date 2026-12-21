@@ -214,5 +214,18 @@ delete L.fonts.lora; delete L.fonts.arial;
   const dup = makeEntry({ id: 'dup', files: [{ file: 'a.woff2', weight: '400' }, { file: 'b.woff2', weight: '400' }], metrics: base });
   expect(dup.weights.available.join() === '400', 'a weight given by two files is listed once', dup.weights.available); }
 
-console.log(fails ? `FAIL: ${fails} failures` : `PASS: ${modes.length} modes × ${T.styles.length} styles, ${T.contracts.filter((c) => !c.needs || c.needs === 'font-metrics').length} contracts checked (T13 pending), fit floors/order/scaling/weights, console 8-dial map, ${ids.length}-font library on target, BYO Lora + Arial F5, full-download upload`);
+/* 10. case "capitalize" (Each Word, #4): emitted as text-transform: capitalize for a role override, the steps that
+   inherit it, an extension role and the built tokens; the checks treat it like "none" (only upper needs tracking) */
+{ const look = { roles: { heading: { case: 'capitalize' } } };
+  const v = K.cssVars(look);
+  expect(v.includes('--fd-heading-transform: capitalize;') && v.includes('--fd-heading-xl-transform: capitalize;') && v.includes('--fd-heading-sm-transform: capitalize;'), 'Each Word reaches the heading and the sizes that follow it', v);
+  expect(K.resolve(look).styles.find((s) => s.name === 'heading-md').case === 'capitalize', 'resolve carries Each Word to heading-md');
+  expect(!K.failures(look).length && !K.failures({ roles: { body: { case: 'capitalize' } } }).length, 'Each Word fails no check, on headings or body', K.failures(look).map((c) => c.id));
+  expect(K.failures({ roles: { heading: { case: 'upper' } } }).some((c) => c.id === 'T8'), 'UPPERCASE without tracking still warns (T8)');
+  vm.runInNewContext(readFileSync(new URL('../src/emit.js', import.meta.url), 'utf8'), sandbox);
+  const ext0 = W.FontdantEmit.css({ extensions: { roles: [{ name: 'kicker', base: 'eyebrow', size: 'xs', weight: 'title', case: 'capitalize' }] } }), ext = typeof ext0 === 'string' ? ext0 : ext0.text;
+  expect(/--fd-kicker-transform: capitalize/.test(ext), 'an extension role with case capitalize emits it', ext.slice(-400));
+  expect(/"case":\s*"text-transform: upper \| lower \| capitalize/.test(readFileSync(new URL('../type-tokens.json', import.meta.url), 'utf8')), 'type-tokens.json documents capitalize'); }
+
+console.log(fails ? `FAIL: ${fails} failures` : `PASS: ${modes.length} modes × ${T.styles.length} styles, ${T.contracts.filter((c) => !c.needs || c.needs === 'font-metrics').length} contracts checked (T13 pending), fit floors/order/scaling/weights, console 8-dial map, ${ids.length}-font library on target, BYO Lora + Arial F5, full-download upload, Each Word`);
 if (fails) process.exitCode = 1;

@@ -282,7 +282,7 @@
       if (face != null) v('family', 'var(--' + p + '-face-' + face + ')');
       if (lead != null) v('leading', lead);
       if (tr != null) v('tracking', tr);
-      if (o.case != null) v('transform', o.case === 'upper' ? 'uppercase' : o.case === 'lower' ? 'lowercase' : 'none');
+      if (o.case != null) v('transform', o.case === 'upper' ? 'uppercase' : o.case === 'lower' ? 'lowercase' : o.case === 'capitalize' ? 'capitalize' : 'none');
       if (o.italic != null) v('style', o.italic ? 'italic' : 'normal');
       if (o.tnum != null) v('numeric', o.tnum ? 'tabular-nums' : 'normal');
     }
