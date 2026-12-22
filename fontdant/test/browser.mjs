@@ -1,6 +1,9 @@
 // Measures the fit in real browsers (Chromium and Firefox via Playwright; Safari/iOS are on the later list):
 //  - display slot: three faces (Inter, Fraunces, Anton) render the same cap height (within 1%) through their aliases
 //  - text slot: three faces (Inter, Geist, Source Serif 4) render the same x-height (within 1%)
+//    Both are measured with optical sizing off, so the check is the fit itself and not how a platform picks an
+//    optical instance (#8: Inter's opsz axis put macOS Chromium at 1.16%). With optical sizing on, as pages render,
+//    the spread must stay within 2%.
 //  - line boxes: three lines at line-height 1.2 are the same height for every face (within 0.5px)
 //  - CLS (Chromium): the default look as a page, fonts delayed 400ms on first load → ≤ 0.01; cached reload → 0
 // Serves fontdant/ over a local http server; `?slow=1` on a font request adds the delay.
@@ -43,14 +46,15 @@ for (const [name, type] of [['chromium', chromium], ['firefox', firefox]]) {
     const page = await browser.newPage();
     for (const [slot, faces, label] of [['display', ['inter', 'fraunces', 'anton'], 'cap height'], ['text', ['inter', 'geist', 'source-serif-4'], 'x-height']]) {
       const r = await measure(page, slot, faces);
-      const metric = faces.map((f) => r.faces[f].metricPx), raw = faces.map((f) => r.faces[f].rawMetricPx), lines = faces.map((f) => r.faces[f].linesPx);
+      const metric = faces.map((f) => r.faces[f].metricPx), opsz = faces.map((f) => r.faces[f].opszMetricPx), raw = faces.map((f) => r.faces[f].rawMetricPx), lines = faces.map((f) => r.faces[f].linesPx);
       const statuses = faces.map((f) => r.faces[f].status.join('/'));
       expect(statuses.every((s) => /loaded/.test(s)), name, slot, 'aliases loaded:', statuses);
       expect(metric.every((v) => v > 4), name, slot, 'measured something', metric);
       expect(spread(metric) <= 0.01, name, slot, label, 'spread', (spread(metric) * 100).toFixed(2) + '%', metric.map((v) => v.toFixed(2)));
+      expect(spread(opsz) <= 0.02, name, slot, label, 'with optical sizing on, spread', (spread(opsz) * 100).toFixed(2) + '%', opsz.map((v) => v.toFixed(2)));
       expect(spread(raw) > 0.05, name, slot, 'control: the unadjusted faces should differ by more than 5%', raw.map((v) => v.toFixed(2)));
       expect(Math.max(...lines) - Math.min(...lines) <= 0.5, name, slot, 'line boxes', lines.map((v) => v.toFixed(2)));
-      console.log(`${name} ${slot}: ${label} at ${r.px} fitted = ${metric.map((v) => v.toFixed(2)).join(' / ')} px (spread ${(spread(metric) * 100).toFixed(2)}%); unadjusted = ${raw.map((v) => v.toFixed(2)).join(' / ')} px (spread ${(spread(raw) * 100).toFixed(1)}%); 3 lines = ${lines.map((v) => v.toFixed(1)).join(' / ')} px`);
+      console.log(`${name} ${slot}: ${label} at ${r.px} fitted = ${metric.map((v) => v.toFixed(2)).join(' / ')} px (spread ${(spread(metric) * 100).toFixed(2)}%); optical sizing on ${opsz.map((v) => v.toFixed(2)).join(' / ')} px (${(spread(opsz) * 100).toFixed(2)}%); unadjusted = ${raw.map((v) => v.toFixed(2)).join(' / ')} px (spread ${(spread(raw) * 100).toFixed(1)}%); 3 lines = ${lines.map((v) => v.toFixed(1)).join(' / ')} px`);
     }
 
     if (name === 'chromium') {

@@ -60,8 +60,12 @@
       var unit = slot === 'display' ? 'cap' : 'ex', px = slot === 'display' ? '64px' : '17px', rows = {};
       faces.forEach(function (id) {
         var row = el('div', 'row');
-        row.appendChild(el('span', 'bar', { fontFamily: stacks[id], fontSize: px, width: '100' + unit }));
-        row.appendChild(el('span', 'bar', { fontFamily: rawStacks[id], fontSize: px, width: '100' + unit, background: '#f90' }));
+        // the fit itself is measured with optical sizing off: a face's declared metrics describe its default optical
+        // instance, so this is what size-adjust controls, the same on every platform (#8). The third bar keeps
+        // optical sizing on, as a page renders it, where an opsz axis moves the x-height by about 1%.
+        row.appendChild(el('span', 'bar', { fontFamily: stacks[id], fontSize: px, width: '100' + unit, fontOpticalSizing: 'none' }));
+        row.appendChild(el('span', 'bar', { fontFamily: rawStacks[id], fontSize: px, width: '100' + unit, background: '#f90', fontOpticalSizing: 'none' }));
+        row.appendChild(el('span', 'bar', { fontFamily: stacks[id], fontSize: px, width: '100' + unit, background: '#0c6' }));
         row.appendChild(el('div', 'lines', { fontFamily: stacks[id] }, 'Line one of three<br>Line two of three<br>Line three of three'));
         row.appendChild(el('div', 'adv', { fontFamily: stacks[id], fontSize: px, display: 'inline-block', whiteSpace: 'nowrap' }, 'Hamburgefonstiv 0123'));
         out.appendChild(row); rows[id] = row;
@@ -74,6 +78,7 @@
         results.faces[id] = {
           metricPx: bars[0].getBoundingClientRect().width / 100,      // fitted: cap or x height at 64px
           rawMetricPx: bars[1].getBoundingClientRect().width / 100,   // control: the same font with no size-adjust
+          opszMetricPx: bars[2].getBoundingClientRect().width / 100,  // fitted, optical sizing on (as a page renders it)
           linesPx: row.querySelector('.lines').getBoundingClientRect().height,
           advancePx: row.querySelector('.adv').getBoundingClientRect().width,
           status: Array.from(document.fonts).filter(function (f) { return f.family.replace(/"/g, '') === stacks[id].replace(/"/g, ''); }).map(function (f) { return f.status; }),
