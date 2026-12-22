@@ -229,6 +229,14 @@ for (const name of only ? [only] : ['chromium', 'firefox']) {
     ok(done.test(await page.$eval('[data-body="expo"] [data-flash]', (e) => e.textContent)), `the Published message says who sees it (${query || 'default'})`);
     await page.evaluate(() => localStorage.clear());
   }
+  // v1.8.1: publishBar: false leaves the bar's Publish out; Expo's Publish still works
+  await page.goto(base + '/kitchen/test/steps.html?bar=off');
+  await page.waitForFunction(() => window.steps && document.querySelector('.fr-pal__card[data-pick]'));
+  await page.evaluate(() => window.steps.ready);
+  ok(await page.$('[data-toppub]') === null, 'publishBar: false leaves out the bar Publish');
+  await page.evaluate(() => window.steps.show('expo'));
+  ok(await page.$('[data-body="expo"] [data-pub]') !== null, 'Expo keeps its own Publish');
+  ok(!(await page.evaluate(() => window.__errors)).length, 'no page errors without the bar Publish');
   await page.evaluate(() => localStorage.clear());
   await browser.close();
   console.log((failures ? 'FAIL' : 'PASS') + `: the Fournée steps in ${name}`);

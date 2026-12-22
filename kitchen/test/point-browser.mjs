@@ -131,7 +131,7 @@ for (const name of only ? [only] : ['chromium', 'firefox']) {
   ok(fx.sharedLabels.slice(0, 2).every((l) => two.indexOf(l) >= 0), `two roles, one colour: the label names both (${fx.sharedLabels.join(', ')}): ${two}`);
   const hl2 = await lastHl();
   ok(Array.isArray(hl2) && fx.shared.every((n) => hl2.indexOf(n) >= 0), 'both are highlighted: ' + JSON.stringify(hl2));
-  await page.evaluate(() => { window.__op = []; });
+  await page.evaluate(() => { window.__op = []; window.__drawerEsc = 0; document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.__drawerEsc++; }, true); });
   ok(await rightClick('#pt-two') === true, 'right-click on a shared colour is taken over');
   ok(await page.isVisible('.mise-pointmenu'), 'a chooser opens');
   ok(await page.$$eval('.mise-pointmenu [data-pointrole]', (b) => b.length) === fx.shared.length, 'one button per role');
@@ -141,6 +141,7 @@ for (const name of only ? [only] : ['chromium', 'firefox']) {
   ok(await page.evaluate((n) => document.activeElement.getAttribute('data-pointrole') === n, fx.shared[1]), 'ArrowDown moves to the next choice');
   await page.keyboard.press('Escape');
   ok(await page.$('.mise-pointmenu') === null, 'Escape closes the chooser');
+  ok(await page.evaluate(() => window.__drawerEsc) === 0, 'that Escape never reaches a drawer listening on the document');
   ok((await page.evaluate(() => window.__op)).length === 0, 'closing it opens nothing');
   await rightClick('#pt-two');
   await page.mouse.click(5, 880);

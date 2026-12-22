@@ -202,6 +202,17 @@ for (const name of only ? [only] : ['chromium', 'firefox']) {
   const elAnchor = await pg.evaluate(() => { window.p.openPicker('bg', document.getElementById('out')); const r = document.querySelector('.fr-pick').getBoundingClientRect(); const a = document.getElementById('out').getBoundingClientRect(); window.p.closePicker(); return { pl: r.left, ar: a.right }; });
   ok(elAnchor.pl >= elAnchor.ar, 'openPicker beside an element on the page: ' + JSON.stringify(elAnchor));
 
+  // v1.8.1: a panel inside a modal dialog (the page behind is inert): the popover opens inside the dialog and can be used
+  await pg.evaluate(() => { const d = document.createElement('dialog'); d.id = 'modal'; d.style.maxHeight = '90vh'; document.body.appendChild(d); d.appendChild(document.getElementById('host')); d.showModal(); });
+  await pg.click('#modal .fr-sw [data-k="accent"]');
+  const inModal = await pg.evaluate(() => { const pop = document.querySelector('.fr-pick'); if (!pop) return null; const r = pop.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + 12); return { inDialog: !!pop.closest('#modal'), hit: !!(at && at.closest('.fr-pick')), fits: r.bottom <= innerHeight + 1 }; });
+  ok(inModal && inModal.inDialog, 'in a modal dialog the popover opens inside it: ' + JSON.stringify(inModal));
+  ok(inModal && inModal.hit, 'and it can be clicked, not hidden behind the inert page');
+  ok(inModal && inModal.fits, 'and it fits the window');
+  await pg.keyboard.press('Escape');
+  ok(await pg.evaluate(() => document.getElementById('modal').open), 'Esc closes the popover, not the dialog');
+  await pg.evaluate(() => { const d = document.getElementById('modal'); d.close(); document.body.appendChild(document.getElementById('host')); d.remove(); });
+
   const errs = await pg.evaluate(() => window.__errors);
   ok(!errs.length && !pageErrors.length, 'no page errors: ' + errs.concat(pageErrors));
 

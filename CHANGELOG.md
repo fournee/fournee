@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.8.1 · 22 Dec 2026
+
+Fixes found while moving eight apps to v1.8.0.
+
+- **Esc on the "Which colour?" menu** closes only the menu, never the drawer behind it.
+- **A panel inside a modal dialog:** the colour popover now opens inside that dialog, so it can be used where the page
+  behind is blocked. It also scrolls rather than running off the bottom of a short window when a colour fails many
+  checks.
+- **`publishBar: false`** on `KitchenSteps.mount` leaves out the bar's Publish, for an app whose drawer has its own
+  Publish button (Expo keeps its own).
+
 ## v1.8.0 · 22 Dec 2026
 
 Point at something on the page and change its colour right there, a better colour picker, and an easy way to keep

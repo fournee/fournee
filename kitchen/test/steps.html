@@ -53,6 +53,7 @@
     sprinkles: spr, name: 'test', client: client, designColors: function () { return FrostingTokens.light; },
     handoff: true, handoffName: 'Corner Bakery',
     publishFor: new URLSearchParams(location.search).get('for') || undefined,      // ?for=you: each person keeps their own look
+    publishBar: new URLSearchParams(location.search).get('bar') === 'off' ? false : undefined,   // ?bar=off: no Publish in the bar (v1.8.1)
     onChange: function () { window.__changes++; },
     onPublished: function () { window.__published++; },
   });
