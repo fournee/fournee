@@ -13,7 +13,7 @@ const files = {
   'dist/frosting.css': 'frosting.css', 'dist/tokens.js': 'tokens.js',
   'src/readability.js': 'readability.js', 'src/fills.js': 'fills.js', 'src/gallery.js': 'gallery.js', 'dist/store.js': 'store.js',
   '../kitchen/src/standards.js': 'standards.js',
-  'src/panel.js': 'panel.js', 'src/panel.css': 'panel.css',
+  'src/panel.js': 'panel.js', 'src/picker.js': 'picker.js', 'src/panel.css': 'panel.css',
 };
 for (const [from, to] of Object.entries(files)) copyFileSync(join(root, from), join(site, to));
 writeFileSync(join(site, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-cache\n');

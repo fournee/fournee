@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 let failed = 0;
-for (const t of ['project.mjs', 'dtcg.mjs', 'accent.mjs', 'roles.mjs', 'backcompat.mjs', 'web.mjs', 'electron.mjs', 'python.mjs']) {
+for (const t of ['project.mjs', 'dtcg.mjs', 'accent.mjs', 'roles.mjs', 'backcompat.mjs', 'web.mjs', 'electron.mjs', 'python.mjs', 'panel.mjs', 'update.mjs', 'upgrade.mjs']) {
   const r = spawnSync(process.execPath, [join(here, t)], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, encoding: 'utf8' });
   // Keep PASS/FAIL/SKIP lines, plus the detail lines printed under a FAIL (a diff or value), so CI logs say why.
   const lines = [];

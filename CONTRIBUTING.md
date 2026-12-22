@@ -26,6 +26,12 @@ Run `npm test` to execute the build and test suite for all components, and `npm 
 - **Accessibility**: Contrast contracts must always pass. No text should be smaller than 12px.
 - **ADRs**: Any design decision that changes behavior must be documented as an Architecture Decision Record (ADR) in `docs/decisions/`.
 
+### Versions
+- **1.x never breaks an app.** A change that would break an app built on an earlier 1.x (a role renamed or removed, a
+  panel option changed, a file an app copies moved) waits for 2.0. Adding is fine: a new file goes in
+  `delivery/panel-files.json`, never in each app.
+- **Keep the version in step**: `package.json` and `FourneeUpdate.version` in `kitchen/src/update.js` (a test checks).
+
 ### Development Workflow
 - **Source Integrity**: Never edit files in any `*/dist/` directory by hand. Edit the source files and rebuild.
 - **PR Size**: Keep Pull Requests small and focused on a single topic.

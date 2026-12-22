@@ -61,6 +61,13 @@ On Windows you can also double-click `scripts/try-the-panel.cmd`.
 
 React, Svelte, Electron and Python apps have their own wrappers: see [delivery/README.md](delivery/README.md).
 
+**Upgrading.** Fournée keeps one promise: nothing in 1.x breaks an app built on an earlier 1.x; anything that would
+waits for 2.0. Each app records the version it copied in a `FOURNEE_VERSION` file, the panel shows a small dot when a
+newer release is out, and `node scripts/upgrade-apps.mjs` lists every app on the
+machine with its version and updates the ones you tick, each on its own branch, tests run, nothing pushed. Apps copy the
+panel with `delivery/scripts/vendor-panel.mjs`, which reads Fournée's own file list, so a new Fournée file never means
+editing the app. See [delivery/README.md](delivery/README.md).
+
 **Letting people change the look inside your app?** There is one shape for that: a small button at the top right, a
 drawer on the right, and the whole four-step panel inside it. See [docs/app-reference.md](docs/app-reference.md).
 

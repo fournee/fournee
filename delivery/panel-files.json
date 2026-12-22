@@ -1,0 +1,42 @@
+{
+  "about": "The files an app copies to run Fournée's four-step panel: [path in Fournée, name in the app's copy]. Scripts are in the order the page loads them. Copy with delivery/scripts/vendor-panel.mjs; load with delivery/src/load-panel.js (copied as load-panel.js). Fournée owns this list: apps read it instead of keeping their own.",
+  "scripts": [
+    ["frosting/dist/tokens.js", "tokens.js"],
+    ["frosting/src/readability.js", "readability.js"],
+    ["frosting/src/gallery.js", "gallery.js"],
+    ["frosting/src/fills.js", "fills.js"],
+    ["frosting/dist/store.js", "store.js"],
+    ["frosting/src/picker.js", "picker.js"],
+    ["frosting/src/panel.js", "panel.js"],
+    ["fontdant/dist/type-tokens.js", "type-tokens.js"],
+    ["fontdant/dist/library.js", "library.js"],
+    ["fontdant/src/fontface.js", "fontface.js"],
+    ["fontdant/src/typecheck.js", "typecheck.js"],
+    ["fontdant/src/licence.js", "licence.js"],
+    ["fontdant/src/gallery.js", "fd-gallery.js"],
+    ["fontdant/src/emit.js", "emit.js"],
+    ["kitchen/src/recipe.js", "recipe.js"],
+    ["fontdant/src/panel.js", "fd-panel.js"],
+    ["kitchen/src/sprinkles.js", "sprinkles.js"],
+    ["kitchen/src/standards.js", "standards.js"],
+    ["kitchen/src/pass.js", "pass.js"],
+    ["kitchen/src/passview.js", "passview.js"],
+    ["kitchen/src/shell.js", "shell.js"],
+    ["kitchen/src/point.js", "point.js"],
+    ["kitchen/src/update.js", "update.js"],
+    ["kitchen/src/steps.js", "steps.js"]
+  ],
+  "styles": [
+    ["frosting/src/panel.css", "panel.css"],
+    ["fontdant/src/panel.css", "fd-panel.css"],
+    ["kitchen/src/shell.css", "shell.css"],
+    ["kitchen/src/passview.css", "passview.css"],
+    ["kitchen/src/update.css", "update.css"]
+  ],
+  "extras": [
+    ["fontdant/dist/metrics.js", "metrics.js"],
+    ["delivery/src/apply.js", "apply.js"],
+    ["kitchen/src/fournee-mark.svg", "fournee-mark.svg"],
+    ["delivery/src/load-panel.js", "load-panel.js"]
+  ]
+}

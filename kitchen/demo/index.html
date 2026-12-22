@@ -134,6 +134,7 @@
 <script src="/kitchen/src/pass.js"></script>
 <script src="/kitchen/src/passview.js"></script>
 <script src="/kitchen/src/shell.js"></script>
+<script src="/kitchen/src/point.js"></script>
 <script src="/kitchen/src/steps.js"></script>
 <script>
   /* The playground wiring, the same as a project would do it: one kitchen store (localStorage here), the three
@@ -233,8 +234,13 @@
       frost: function () { return shell.tab('frosting'); }, type: function () { return shell.tab('fontdant'); }, active: function () { return shell.active(); },
       order: ['frosting', 'fontdant', 'pass'], fromPublished: { frosting: 1, pass: 1 }, names: { fontdant: 'Fontdant' },
       key: function () { return JSON.stringify(recipe()); }, button: btn, status: status, hintAfter: mise.querySelector('.mise-shell__bar'),
+      point: window.KitchenPoint ? function (on) { if (window.point) point.setEnabled(on); } : null,
     });
-    shell.tab('frosting').ready.then(function () { compare.start(); });
+    shell.tab('frosting').ready.then(function () {
+      compare.start();
+      /* point at it, change it (v1.8.0): hover the bakery to see which colour it is; right-click to change it */
+      if (window.KitchenPoint) window.point = KitchenPoint.mount({ container: mise, frost: function () { return shell.tab('frosting'); } });
+    });
   })();
   KitchenSprinkles.contrastSwitch(document.querySelector('[data-pg-hc]'), { key: NS + '.contrast' });
   document.querySelector('[data-pg-reset]').addEventListener('click', function () {

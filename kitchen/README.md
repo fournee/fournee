@@ -64,6 +64,18 @@ KitchenSteps.compare(panelEl, { frost: () => frostingPanel, type: () => fontdant
 // then .start() once the panels are ready, .changed() on every change, .enter(id) and .entered(id) on a tab change
 ```
 
+## Point at it, the colour popover, and the update dot (v1.8.0)
+
+- **Point at it** (`src/point.js`, `KitchenPoint.mount({ container, frost, target })`, mounted by `KitchenSteps` unless
+  `point: false`): while the panel is open, hovering the page labels the colour role under the pointer and calls the
+  Frosting panel's `highlight(names)`; right-click calls `openPicker(name, {x, y})` (a "Which colour?" menu when several
+  roles match). The nearest `data-fr-role` wins over colour matching. Ignored inside `[data-fournee-panel]`, while a
+  button is held or comparing, for touch and pen, and when `localStorage['fournee.pointlabel'] === 'off'`.
+- **The colour popover** is Frosting's (`frosting/src/picker.js`, `FrostingPicker.open`); the panel loads it from its own
+  folder if the page didn't.
+- **The update dot** (`src/update.js`, `FourneeUpdate.mount(el)`, unless `updates: false`): a link when a newer release
+  of fournee/fournee is out, checked at most once a day.
+
 ## Sprinkles
 
 A recipe carries `sprinkles` (on unless turned off). On: the designed greys (all ≥ 4.5:1), and the pass shows X4's 7:1

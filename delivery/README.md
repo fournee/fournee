@@ -22,3 +22,19 @@ One recipe (frosting colours + fontdant type + Sprinkles) applied the same way e
 - `test/electron.mjs`: the same pages in Electron (set `ELECTRON_PATH` in the repo's `.env`; skipped without it) match Chromium. Fonts come only over `mise-fonts://`, and the handler refuses paths outside its folder and non-font files.
 - `test/python.mjs`: pywebview, with the page served by pywebview, matches Chromium. Qt and tkinter use the real faces, and Qt matches the web's cap height.
 - `test/dtcg.mjs`: the export follows the 2025.10 shapes and builds in Style Dictionary 5.7.1 (CSS and JS) with warnings treated as errors. In Style Dictionary, expand only typography: `expand: { include: ['typography'] }`.
+
+## Copying the panel into an app (v1.8)
+
+Fournée owns the list of files the four-step panel needs, so an app never keeps its own list and a new Fournée file needs no edit in any app.
+
+- **`panel-files.json`** is the list: `scripts` (in the order the page loads them), `styles` and `extras` (files the panel fetches when needed, plus `apply.js`, `fournee-mark.svg` and `load-panel.js`), each as `[path in Fournée, name in the copy]`.
+- **`node delivery/scripts/vendor-panel.mjs <outDir>`** empties `outDir` and copies every file into it. It also writes `FOURNEE_VERSION` (`1.8.0 77d0b5a`: the version and the short commit, with `+dirty` if Fournée had uncommitted panel changes) and a `panel-files.json` of the copied names in load order. It stops and names the build to run (`npm --prefix frosting run build`, `npm --prefix fontdant run build`) if a built file is missing. An app's own copy script calls this instead of listing files.
+- **`load-panel.js`** (copied in by the above) loads the panel from that list, so the page needs two tags and never a new one:
+  ```html
+  <script src="/theme/panel/load-panel.js"></script>
+  <script>FourneePanel.load('/theme/panel/').then(() => KitchenSteps.mount(/* … */));</script>
+  ```
+  `FourneePanel.load(baseUrl)` adds the styles, loads the scripts one at a time in order, and resolves with the list (it rejects, naming the file, if one fails).
+- **The update dot** (`kitchen/src/update.js`, `update.css`, both in the list): `FourneeUpdate.mount(el)` adds "Fournée 1.x is out" with a dot when a newer GitHub release exists. It asks at most once a day, stays silent offline, and is off with `{ off: true }` or `localStorage['fournee.update.off'] = '1'`. `FourneeUpdate.check()` gives `{ current, latest, newer, url }` or `null`. `FourneeUpdate.version` must equal the root `package.json` version (a test checks it).
+- **Upgrading apps:** `node scripts/upgrade-apps.mjs` (or double-click `a local launcher`) finds every `FOURNEE_VERSION` (and the older `FOURNEE-VERSION.txt`) in the folder Fournée's checkout sits in (`--root` to change it), lists each app with its version, how many Fournée commits behind it is and whether it has uncommitted changes, and updates the ones you type. Each one gets a new branch `fournee-<version>` in a git worktree under the temp folder; the app's update command runs there, then its tests, then a commit. It never pushes and never touches the app's own checkout. An app names its commands in `package.json` as `"fournee": { "update": "…", "test": "…" }` (or in a `fournee.json` at its root when it has no package.json); otherwise a `theme:update` script in the root or `web/` package.json is used, with that package's `test`. `--list` only lists, `--dry-run` shows what would run, `--pick 1,3` answers up front, `--root` looks somewhere else.
+- **Tests:** `test/panel.mjs` (the list, the copy, the loader), `test/update.mjs` (the update dot in a fake window), `test/upgrade.mjs` (the upgrade tool on a fake GitHub folder with two small repos).

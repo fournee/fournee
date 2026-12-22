@@ -184,3 +184,17 @@
   background: var(--fr-text); color: var(--fr-bg); font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.5; letter-spacing: 0.04em; }
 html[data-fournee-peek] { cursor: progress; }
 html[data-fournee-peek] body { user-select: none; -webkit-user-select: none; }
+
+/* ── v1.8.0: point at it, change it (kitchen/src/point.js) ── */
+.mise-pointlabel { position: fixed; z-index: 2147483000; max-width: min(360px, 80vw); padding: 3px 10px; border-radius: 6px; pointer-events: none;
+  background: var(--fr-text); color: var(--fr-bg); box-shadow: 0 4px 12px color-mix(in srgb, var(--fr-text) 25%, transparent);
+  font-family: var(--fd-face-text, inherit); font-size: var(--fd-step-sm, 13px); font-weight: 600; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mise-pointmenu { position: fixed; z-index: 2147483001; display: grid; gap: 2px; min-width: 160px; padding: 6px; border-radius: 8px;
+  background: var(--fr-surface); color: var(--fr-text); border: 1px solid var(--fr-border); box-shadow: 0 8px 24px color-mix(in srgb, var(--fr-text) 20%, transparent);
+  font-family: var(--fd-face-text, inherit); font-size: var(--fd-step-sm, 13px); line-height: 1.5; }
+.mise-pointmenu__q { margin: 0 4px 2px; color: var(--fr-muted); font-size: var(--fd-step-xs, 12px); }
+.mise-pointmenu__item { display: flex; gap: 8px; align-items: center; width: 100%; padding: 4px 8px; border: 0; border-radius: 4px; cursor: pointer; text-align: left;
+  font: inherit; background: transparent; color: var(--fr-text); }
+.mise-pointmenu__item:hover { background: var(--fr-accent-faint); }
+.mise-pointmenu__item:focus-visible { outline: 2px solid var(--fr-accent); outline-offset: -2px; background: var(--fr-accent-faint); }
+.mise-pointmenu__sw { flex: none; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--fr-border); }

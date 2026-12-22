@@ -1,5 +1,32 @@
 # Changelog
 
+## v1.8.0 · 22 Dec 2026
+
+Point at something on the page and change its colour right there, a better colour picker, and an easy way to keep
+every app up to date. No role, contract, preset look or library entry changes value.
+
+- **Point at it, change it.** While the panel is open, hovering anything on the page labels the colour role it uses
+  beside the pointer ("Progress fill", "Accent text · Tag 1") and highlights that role in the panel. Right-click opens
+  that role's colour popover right there; where two roles share a colour, a small menu asks which. Shift+right-click
+  still gives the browser's menu, and right-click is never taken over when the panel is shut. Tag an element
+  `data-fr-role="tag-1"` to make the match exact. The tip has a "Label colours on hover" switch.
+- **A new colour popover** replaces the browser's picker on every role: the picker and hex, a lighter/darker bar that
+  keeps the hue and hatches the range where the colour stops being readable, and a ◐ strip of complement, split
+  complement, triad and analogous colours, each already fitted to pass (one that can't is faded, with the reason).
+  Hover a suggestion to preview it on the page; click to use it.
+- **Upgrades.** A promise: nothing in 1.x breaks an app built on an earlier 1.x. Fournée now owns its file list
+  (`delivery/panel-files.json`): `delivery/scripts/vendor-panel.mjs <folder>` copies the panel into an app and writes
+  `FOURNEE_VERSION` (version and commit), and `load-panel.js` loads it in order, so a new Fournée file never means
+  editing an app. The panel's bar shows a small dot when a newer release is out (checked at most once a day; silent
+  offline; `updates: false` turns it off). `scripts/upgrade-apps.mjs` lists every app on the machine with its version
+  and updates the ones you pick, each on its own branch, tests run, nothing pushed.
+- **The standard kit.** `docs/app-reference.md` now calls the Front Desk layout the standard, names one official icon
+  (`kitchen/src/fournee-mark.svg`, the toast slice), and asks at build time whether the panel is public (the button on
+  the page) or admin-only (the look baked in, the panel on an admin page).
+- **For builders:** `roles()`, `highlight(names)`, `openPicker(name, anchor)` and `closePicker()` on the Frosting panel;
+  `FrostingPicker` (`open`, `harmonies`, `lighten`); `KitchenPoint.mount`; `FourneeUpdate`; `FourneePanel.load`;
+  `point: false` and `updates: false` on `KitchenSteps.mount`.
+
 ## v1.7.0 · 21 Dec 2026
 
 The panel learns to show you what you changed, and to publish from wherever you are. Fournée is now licensed under

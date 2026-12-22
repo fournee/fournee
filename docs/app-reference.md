@@ -1,13 +1,15 @@
 # How Fournée appears in an app
 
 This is the shape an app takes when it is "built around Fournée": where the button goes, what opens, and what is
-inside. It was settled on the maintainer's Front Desk app (2026-11) and repeated in Sifter (2026-12). Copy it; do not
-design a different colour or font picker.
+inside. It was settled on the maintainer's Front Desk app (2026-11) and repeated in Sifter (2026-12). Since v1.8.0 this
+is **the standard kit**: every app built around Fournée gets exactly this, nothing cut down and nothing redesigned. Copy
+it; do not design a different colour or font picker.
 
 ## What the person sees
 
 1. **One small icon button at the top right** of the app's top bar, titled "Fournee settings".
-   - The icon is Fournée's bread mark, or a paint palette where the owner asks for one. Nothing else differs.
+   - The icon is Fournée's bread mark, `kitchen/src/fournee-mark.svg` (the tilted toast slice, drawn in `currentColor`),
+     the one official icon since v1.8.0. Copy that file; don't draw your own bread or use a palette.
    - About 2rem square, a 1px `--fr-control-border` edge, transparent ground, `--fr-accent-faint` on hover and a
      `--fr-focus-ring` outline on keyboard focus.
 2. **A drawer on the right**, titled "Fournee settings".
@@ -24,6 +26,16 @@ design a different colour or font picker.
      under Esc, or the bar's "Hold to compare" button, shows the page as the current step started; letting go brings
      it back. A short tip says so when the drawer opens. Frosting and Expo compare against the published look; Fontdant
      and Spec against the page as the person entered the step, with the earlier steps' choices in it.
+   - **Point at it, change it** (v1.8.0): while the drawer is open, hovering anything on the page labels the colour role
+     it uses beside the pointer and highlights that role in the panel. Right-click opens that role's colour popover
+     right there (Shift+right-click gives the browser's menu). Where two roles share a colour, both are named and
+     right-click asks which. Tag an element `data-fr-role="tag-1"` to make the match exact. It can be turned off from
+     the tip.
+   - **The colour popover** (v1.8.0) opens from a role in the panel or from a right-click: the colour picker and hex,
+     a lighter/darker bar that keeps the hue and marks where readability fails, and a ◐ strip of complement, split
+     complement, triad and analogous colours, each already fitted to pass; hover one to preview it on the page.
+   - **An update dot** (v1.8.0) shows in the bar when a newer Fournée release is out (checked at most once a day,
+     silent offline; `updates: false` turns it off).
    - **Publish sits in the panel's bar on every step**, with a dot while something isn't published. It opens a short
      summary with any problems (they warn, they don't block) and a way to review them in Expo.
 3. **Inside, a section called "Look" that holds the whole four-step panel** (`kitchen/src/steps.js`, `KitchenSteps.mount`),
@@ -35,8 +47,12 @@ design a different colour or font picker.
 
 ## How an app wires it
 
-- **Copy the panel in with a build script** and commit the copies (never edit them): the scripts in load order, the four
-  stylesheets, `fontdant/dist/metrics.js`, and `delivery/src/apply.js`. Record the Fournée commit beside them.
+- **Copy the panel in with `delivery/scripts/vendor-panel.mjs <folder>`** and commit the copies (never edit them). It
+  copies the files listed in Fournée's own `delivery/panel-files.json`, in load order, and writes `FOURNEE_VERSION`
+  (version and commit) and `panel-files.json` beside them. Load them with `FourneePanel.load(baseUrl)` from
+  `load-panel.js`, so a new Fournée file never needs a new script tag. Also copy `delivery/src/apply.js`.
+- **Give the app an upgrade command**: `"fournee": { "update": "...", "test": "..." }` in its package.json (or a
+  `theme:update` script), so `scripts/upgrade-apps.mjs` can update it.
 - **Copy the font library too** (`fontdant/fonts`, about 7 MB, each folder with its licence). Without the files, a face
   picked in step 2 cannot be shown or published.
 - **Load the panel only when the drawer opens.** It is about 900 KB of scripts; pages should not pay for it.
@@ -49,6 +65,18 @@ design a different colour or font picker.
   then paints the look, type included, from that one string, without loading the panel.
 - **On close without Publish**, remove the draft from the page: the inline `--fr-*` values on `<html>`, the contents of
   `<style id="fontdant-live">`, then paint the published look again.
+
+## Public or admin-only: decide when the app is built
+
+Ask this when an app is built around Fournée, because it decides where the button goes:
+
+- **Public** (visitors may change the look): the bread button and drawer are on the page itself, as above, usually with
+  `publishFor: 'you'` so each person keeps their own look.
+- **Admin-only** (customer-facing pages where visitors must not change it): no button or drawer for visitors. The look is
+  baked in as CSS (for example `look.css`, written by `MiseApply.css`) that every page paints. The full panel, the
+  same standard kit, lives on an admin or settings page that is never deployed or sits behind the app's admin login;
+  Publish there rewrites the look.
+- Private tools only the owner uses are "public" in this sense: the button is on the page.
 
 ## One look, or one per person
 

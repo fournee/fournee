@@ -23,7 +23,9 @@
                       Copy instructions for Claude, and Load a recipe. For a look made where it can't be published to a
                       project (the catalog's playground), or to carry a look from one place to another.
      compare?: false   turns off hold to compare (on by default)
-   }) → { ready, show(step), frosting, fontdant, recipe(), refresh(), summary(), load(recipe), peek(on), peeking() }
+     point?: false     turns off point at it, change it (v1.8.0; on by default when kitchen/src/point.js is loaded)
+     updates?: false   leaves out the upgrade notice in the bar (v1.8.0; only there when FourneeUpdate is loaded)
+   }) → { ready, show(step), frosting, fontdant, recipe(), refresh(), summary(), load(recipe), peek(on), peeking(), point(), destroy() }
 
    Hold to compare (v1.7.0): hold the left mouse button on the page (anywhere outside the panel, or outside anything
    marked data-fournee-panel, such as an app's drawer) for a quarter second, or hold the key under Esc, or hold the
@@ -31,7 +33,11 @@
    on each other: Frosting and Expo compare against the published look; Fontdant and Spec against the page as you
    entered them (your earlier steps included), kept until an earlier step changes. A hold never saves anything.
    Publish (v1.7.0) sits in the bar on every step, with a dot while something isn't published; it opens a short
-   summary with any problems (they warn, they don't block) and can send you to Expo to review. */
+   summary with any problems (they warn, they don't block) and can send you to Expo to review.
+   Point at it, change it (v1.8.0, KitchenPoint in kitchen/src/point.js, loaded before this file): while the panel is
+   open, hovering the page labels the colour role(s) under the pointer and highlights their rows; right-click opens
+   that role's colour popover (Shift+right-click: the browser's menu). The hint gets a "Label colours on hover"
+   checkbox (localStorage fournee.pointlabel). */
 (function (root) {
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -69,7 +75,7 @@
     }
     function run(std) { return P.run(recipe(std), Object.assign({ standard: std !== undefined ? std : standard() }, opts.passOpts || {})); }
 
-    var busy = false, cmpr = null;
+    var busy = false, cmpr = null, point = null, usePoint = !!(root.KitchenPoint && opts.point !== false);
     function pending() { return !!((frost && frost.pending && frost.pending()) || (type && type.pending && type.pending()) || (spr && spr.pending())); }
     function changed() {
       if (busy) return; busy = true;
@@ -124,6 +130,8 @@
           (opts.compare === false ? '' : '<button type="button" class="fr-btn fr-btn--ghost fr-btn--sm mise-peekbtn" data-peekbtn aria-pressed="false" title="Hold to see how this step started">Hold to compare</button>') +
           '<button type="button" class="fr-btn fr-btn--sm" data-toppub aria-haspopup="dialog">Publish<span class="mise-pubdot" data-pubdot hidden></span></button></span>' +
           '<span class="mise-peekstatus" data-peekstatus role="status"></span>';
+        var toolsEl = el.querySelector('.mise-steps__tools');
+        if (root.FourneeUpdate && opts.updates !== false) { try { root.FourneeUpdate.mount(toolsEl); } catch (err) { /* the notice is optional */ } }
       },
     });
     container.addEventListener('click', function (e) {
@@ -176,6 +184,7 @@
       order: ['frosting', 'fontdant', 'spec', 'expo'], fromPublished: { frosting: 1, expo: 1 }, names: { fontdant: 'Fontdant', spec: 'Spec' },
       key: function () { return JSON.stringify(recipe()); },
       button: container.querySelector('[data-peekbtn]'), status: container.querySelector('[data-peekstatus]'), hintAfter: barEl,
+      point: usePoint ? function (on) { if (point) point.setEnabled(on); } : null,
     });
     function peek(on, src) { if (cmpr) cmpr.peek(on, src); }
 
@@ -434,8 +443,13 @@
       return r;
     }
 
-    var ready = Promise.all([frost && frost.ready, type && type.ready, spr ? spr.load() : null]).then(function () { if (cmpr) cmpr.start(); changed(); if (cmpr) cmpr.entered(shell.active()); });
-    return { ready: ready, peek: function (on) { peek(on, 'api'); }, peeking: function () { return !!(cmpr && cmpr.peeking()); }, show: function (id) { shell.show(id); }, frosting: function () { return frost; }, fontdant: function () { return type; }, recipe: function () { return recipe(); }, refresh: changed, shell: shell,
+    var ready = Promise.all([frost && frost.ready, type && type.ready, spr ? spr.load() : null]).then(function () {
+      if (cmpr) cmpr.start(); changed(); if (cmpr) cmpr.entered(shell.active());
+      // point at it, change it: after the Frosting panel is ready, so its roles have their values
+      if (usePoint && frost && !point) point = root.KitchenPoint.mount({ container: container, frost: frost, target: frost.target });
+    });
+    function destroy() { if (point) { point.destroy(); point = null; } }
+    return { ready: ready, point: function () { return point; }, destroy: destroy, peek: function (on) { peek(on, 'api'); }, peeking: function () { return !!(cmpr && cmpr.peeking()); }, show: function (id) { shell.show(id); }, frosting: function () { return frost; }, fontdant: function () { return type; }, recipe: function () { return recipe(); }, refresh: changed, shell: shell,
       summary: function (n) { return summary(n); }, load: load };
   }
 
@@ -445,7 +459,8 @@
        frost() → the Frosting panel, type() → the Fontdant panel (either may be missing), active() → the step shown,
        order: step ids in the order you use them, fromPublished: { id: 1 } steps that compare against the published look
        (the rest compare against the page as you entered them, kept until an earlier step changes), names: { id: 'Label' },
-       key() → a string that changes when the look changes, button?, status?, hintAfter? (the hint goes after this element)
+       key() → a string that changes when the look changes, button?, status?, hintAfter? (the hint goes after this element),
+       point?(on) → the hint gets a "Label colours on hover" checkbox (v1.8.0, localStorage fournee.pointlabel); called when it changes
      }) → { changed(), enter(id), entered(id), start(), peek(on, src), peeking() }
      The page: anything outside the container and outside [data-fournee-panel] (mark an app's drawer with it). */
   function compare(container, o) {
@@ -459,11 +474,16 @@
       hint.className = 'mise-peekhint'; hint.setAttribute('data-peekhint', ''); hint.setAttribute('role', 'note');
       hint.innerHTML = '<span><b>Hold</b> the left mouse button on the page, or hold the key under Esc, to see how it looked before this step.</span>' +
         '<label class="mise-peekhint__key"><input type="checkbox" data-peekkey' + (keyOn ? ' checked' : '') + '> Key under Esc</label>' +
+        (o.point ? '<label class="mise-peekhint__key" title="Hover the page to see which colour it is; right-click it to change that colour. Shift+right-click gives the normal menu.">' +
+          '<input type="checkbox" data-pointlabel' + (LS('fournee.pointlabel') !== 'off' ? ' checked' : '') + '> Label colours on hover</label>' : '') +
         '<button type="button" class="mise-peekhint__x" data-peekhintclose aria-label="Hide this tip">✕</button>';
       hint.hidden = LS('fournee.peekhint') === 'hidden';
       o.hintAfter.parentNode.insertBefore(hint, o.hintAfter.nextSibling);
       hint.addEventListener('click', function (e) { if (e.target.closest('[data-peekhintclose]')) { hint.hidden = true; LS('fournee.peekhint', 'hidden'); } });
-      hint.addEventListener('change', function (e) { if (e.target.hasAttribute('data-peekkey')) { keyOn = e.target.checked; LS('fournee.peekkey', keyOn ? 'on' : 'off'); } });
+      hint.addEventListener('change', function (e) {
+        if (e.target.hasAttribute('data-peekkey')) { keyOn = e.target.checked; LS('fournee.peekkey', keyOn ? 'on' : 'off'); }
+        else if (e.target.hasAttribute('data-pointlabel')) { var pon = e.target.checked; LS('fournee.pointlabel', pon ? 'on' : 'off'); if (o.point) o.point(pon); }
+      });
     }
     var F = function () { return o.frost && o.frost(); }, T = function () { return o.type && o.type(); };
     function live() { return document.getElementById('fontdant-live'); }
