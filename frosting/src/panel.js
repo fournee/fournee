@@ -430,7 +430,16 @@
     }
     function save() { return store ? store.saveDraft(state.draft) : Promise.resolve(); }
     function publish() { return save().then(function () { return store && store.publish(); }).then(function () { state.theme = JSON.parse(JSON.stringify(state.draft)); paintSwatches(); }); }
-    return { ready: ready, wear: wear, lucky: lucky, draft: function () { return state.draft; }, overrides: overrides, fit: function (id) { runFit(id || state.draft.standard); }, refresh: paint,
+    /* paintLook(d): put a look's colours on the target and nothing else (no state, no onChange): the steps' hold to
+       compare paints "before" with it. published(): the look everyone sees now. */
+    function paintLook(d) {
+      d = C.complete ? C.complete(JSON.parse(JSON.stringify(d || {})), { roles: allRoles, contracts: C.contracts() }) : d;
+      roleNames.forEach(function (k) { if (typeof d[k] === 'string') target.style.setProperty(prefix + k, d[k]); });
+      var cv = C.channelVars ? C.channelVars(d, pfx) : {};
+      Object.keys(cv).forEach(function (k) { target.style.setProperty(k, cv[k]); });
+      if (F) F.apply(target, d.fills || {}, pfx, roleNames);
+    }
+    return { ready: ready, paintLook: paintLook, published: function () { return state.theme; }, target: target, wear: wear, lucky: lucky, draft: function () { return state.draft; }, overrides: overrides, fit: function (id) { runFit(id || state.draft.standard); }, refresh: paint,
       setDraft: setDraft, setStandard: setStandard, focusRole: focusRole, save: save, publish: publish, reset: resetDraft, pending: function () { return stable(state.draft) !== stable(state.theme); } };
     function stable(v) { return JSON.stringify(v, function (k, x) { return x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce(function (o, key) { o[key] = x[key]; return o; }, {}) : x; }); }
   }

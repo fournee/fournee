@@ -34,7 +34,7 @@ Run `npm test` to execute the build and test suite for all components, and `npm 
 
 ### Licensing and Files
 - **Fonts**: Any fonts added to `fontdant/fonts/` must be OFL or similarly open, and must include a `LICENSE.txt` file.
-- **License**: By contributing, your work is licensed under the MIT license.
+- **License**: By contributing, your work is licensed under the Apache License 2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)).
 
 ## Submission Guidelines
 - **Commit Messages**: Use a short imperative summary for the first line.

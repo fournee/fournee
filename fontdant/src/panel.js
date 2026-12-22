@@ -527,7 +527,12 @@
       var fine = el.querySelector('[data-fine]'), box = el.querySelector('.fd-pal__controls'); if (fine) fine.open = true;
       if (box) { box.classList.add('is-flash'); box.scrollIntoView({ block: 'start', behavior: 'smooth' }); clearTimeout(focus.t); focus.t = setTimeout(function () { box.classList.remove('is-flash'); }, 4000); }
     }
-    return { ready: ready, draft: function () { return state.draft; }, apply: apply, wear: wear, addFont: addFont, refresh: paint, shelf: function () { return state.shelf; },
+    /* paintLook(look): the look's type on the page and nothing else (no state, no onChange), for hold to compare */
+    function paintLook(look) {
+      live.textContent = E.css(look || {}, { baseUrl: opts.baseUrl });
+      if (look && look.mode && look.mode !== T.defaultMode) target.setAttribute('data-' + p + '-mode', look.mode); else target.removeAttribute('data-' + p + '-mode');
+    }
+    return { ready: ready, paintLook: paintLook, published: function () { return state.theme; }, target: target, modeAttr: 'data-' + p + '-mode', draft: function () { return state.draft; }, apply: apply, wear: wear, addFont: addFont, refresh: paint, shelf: function () { return state.shelf; },
       save: save, publish: publish, reset: resetDraft, focus: focus, editStyle: openStyle, pending: function () { return stable(state.draft) !== stable(state.theme); } };
     function stable(v) { return JSON.stringify(v, function (k, x) { return x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce(function (o, key) { o[key] = x[key]; return o; }, {}) : x; }); }
   }

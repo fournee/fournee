@@ -1,5 +1,28 @@
 # Changelog
 
+## v1.7.0 · 21 Dec 2026
+
+The panel learns to show you what you changed, and to publish from wherever you are. Fournée is now licensed under
+Apache 2.0. No role, contract, preset look or library entry changes value.
+
+- **Hold to compare.** Hold the left mouse button on the page for a quarter second, hold the key under Esc (§ on a
+  Swedish keyboard, ` on a US one), or hold the bar's "Hold to compare" button: the page shows how this step started,
+  with a "Before" badge and a status line, and letting go brings your look back. A quick click still clicks. The steps
+  build on each other: Frosting compares your colours against the published look; Fontdant compares your type against
+  the page as you entered it, in your new colours; Spec the same, with your new colours and type; Expo against the
+  published look. A step keeps where it started until an earlier step changes. A tip says how when the panel opens
+  (✕ hides it; the key can be turned off there). Nothing is saved by a hold. The playground has it too.
+- **Publish from any step.** The panel's bar has a Publish button on every step, with a dot while something isn't
+  published. It opens a short summary (colours, type, spec, Sprinkles, the check) and any problems, which warn but
+  don't block: "Publish anyway", or "Review in Expo". Expo keeps its own Publish at the end.
+- **Apps: an undimmed drawer.** `docs/app-reference.md` now says the drawer leaves the page undimmed and live, closes
+  with ✕ or Esc only, and is a non-modal dialog marked `data-fournee-panel`.
+- **For builders:** `KitchenSteps.compare(container, opts)` (the hold to compare for a panel built from the parts),
+  `steps.peek(on)` and `steps.peeking()`, `compare: false` to turn it off, and `paintLook()` / `published()` on the
+  Frosting and Fontdant panels.
+- **Licence: Apache 2.0** from this release (LICENSE, NOTICE). v1.6.0 and earlier stay available under MIT, and
+  contributions made under MIT keep their notice in NOTICE.
+
 ## v1.6.0 · 21 Dec 2026
 
 Additive only: one new `case` value and two new panel features; no existing role, contract, preset look or library entry

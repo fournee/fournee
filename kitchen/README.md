@@ -46,6 +46,24 @@ KitchenShell.mount(el, { tabs: [
 ] });
 ```
 
+## Hold to compare and Publish (v1.7.0)
+
+`KitchenSteps.mount` gives every step a **Publish** button in the bar (a dot while something isn't published; it opens a
+short summary, and problems warn without blocking) and **hold to compare**: hold the left mouse button on the page, the
+key under Esc, or the bar's "Hold to compare" button, and the page shows how this step started until you let go.
+Frosting and Expo compare against the published look; Fontdant and Spec against the page as you entered them. Pass
+`compare: false` to turn it off. Anything outside the panel counts as the page, except elements marked
+`data-fournee-panel` (an app's drawer).
+
+A panel built from the parts (the playground) uses the same thing directly:
+
+```js
+KitchenSteps.compare(panelEl, { frost: () => frostingPanel, type: () => fontdantPanel, active: () => shell.active(),
+  order: ['frosting', 'fontdant', 'pass'], fromPublished: { frosting: 1, pass: 1 }, names: { fontdant: 'Fontdant' },
+  key: () => JSON.stringify(recipe()), button, status, hintAfter: barEl });
+// then .start() once the panels are ready, .changed() on every change, .enter(id) and .entered(id) on a tab change
+```
+
 ## Sprinkles
 
 A recipe carries `sprinkles` (on unless turned off). On: the designed greys (all ≥ 4.5:1), and the pass shows X4's 7:1

@@ -8,7 +8,7 @@ the recipe and every page that uses it changes with it, and stays readable, beca
 accessibility rules before it ships.
 
 [![Test](https://github.com/fournee/fournee/actions/workflows/test.yml/badge.svg)](https://github.com/fournee/fournee/actions/workflows/test.yml)
-[![MIT licence](https://img.shields.io/badge/licence-MIT-informational)](LICENSE)
+[![Apache 2.0 licence](https://img.shields.io/badge/licence-Apache%202.0-informational)](LICENSE)
 
 ## What's in the box
 
@@ -109,5 +109,6 @@ Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) fi
 
 ## Licence
 
-[MIT](LICENSE). The fonts in `fontdant/fonts/` keep their own open licences; each family's folder has its
+[Apache 2.0](LICENSE), from v1.7.0 (see [NOTICE](NOTICE)); v1.6.0 and earlier were released under MIT and stay
+available under it. The fonts in `fontdant/fonts/` keep their own open licences; each family's folder has its
 `LICENSE.txt`.

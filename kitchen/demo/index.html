@@ -163,6 +163,7 @@
     if (shell.tab('pass')) shell.tab('pass').refresh(); else badge(KitchenPass.run(recipe()));
     if (window.spr) spr.refresh();
     if (window.handoff) handoff.refresh();
+    if (window.compare) compare.changed();
   }
   /* Take it with you needs the colour and type drafts, so it mounts those tabs (quietly) if they were never opened */
   var mounting = false;
@@ -198,6 +199,7 @@
   function publishSprinkles() { return sprStore.publish().then(changed); }
 
   window.shell = KitchenShell.mount(document.getElementById('mise'), {
+    onTab: function (id) { if (window.compare) { compare.enter(id); compare.entered(id); } },
     tools: function (el) {
       window.spr = KitchenSprinkles.toggle(el, { get: sprStore.draft, set: function (on) { var p = sprStore.set(on); changed(); return p; }, pending: sprStore.pending, colors: colors });
     },
@@ -219,6 +221,21 @@
     var b = e.target.closest && e.target.closest('[data-publish]');
     if (b && !b.closest('.fd-pal')) setTimeout(publishSprinkles, 0);
   });
+  /* hold to compare (v1.7.0): the page as this tab started. Frosting and the pass compare against the published look;
+     Fontdant against the page as you opened it, kept until the colours change */
+  (function () {
+    var mise = document.getElementById('mise'), tools = mise.querySelector('[data-tools]');
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fr-btn fr-btn--ghost fr-btn--sm mise-peekbtn'; btn.setAttribute('data-peekbtn', '');
+    btn.setAttribute('aria-pressed', 'false'); btn.title = 'Hold to see how this tab started'; btn.textContent = 'Hold to compare';
+    var status = document.createElement('span'); status.className = 'mise-peekstatus'; status.setAttribute('data-peekstatus', ''); status.setAttribute('role', 'status');
+    tools.insertBefore(btn, tools.firstChild); tools.appendChild(status);
+    window.compare = KitchenSteps.compare(mise, {
+      frost: function () { return shell.tab('frosting'); }, type: function () { return shell.tab('fontdant'); }, active: function () { return shell.active(); },
+      order: ['frosting', 'fontdant', 'pass'], fromPublished: { frosting: 1, pass: 1 }, names: { fontdant: 'Fontdant' },
+      key: function () { return JSON.stringify(recipe()); }, button: btn, status: status, hintAfter: mise.querySelector('.mise-shell__bar'),
+    });
+    shell.tab('frosting').ready.then(function () { compare.start(); });
+  })();
   KitchenSprinkles.contrastSwitch(document.querySelector('[data-pg-hc]'), { key: NS + '.contrast' });
   document.querySelector('[data-pg-reset]').addEventListener('click', function () {
     try { Object.keys(localStorage).filter(function (k) { return k.indexOf(NS) === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* nothing stored */ }
