@@ -58,7 +58,11 @@ try {
       await page.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { window.__r0 = [...document.querySelectorAll('#spec > *')].map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.height]; }); window.__f0 = [...document.fonts].filter((f) => f.status === 'loaded' && / fd-/.test(f.family) && !/fallback/.test(f.family)).length; }); });
       await page.goto(`${srv.base}/boot`); await settle(page); await page.waitForTimeout(200);
       const jump = await page.evaluate(() => ({ cls: window.__cls, f0: window.__f0, move: Math.max(...[...document.querySelectorAll('#spec > *')].map((e, i) => { const r = e.getBoundingClientRect(); return Math.max(Math.abs(r.top - window.__r0[i][0]), Math.abs(r.height - window.__r0[i][1])); })) }));
+      // a slow machine: with the fonts 400ms late the optional mono face misses its window, yet settle() still
+      // fetches it, so "fonts loaded" matches the reference instead of depending on timing (CI flake, 21 Dec 2026)
+      const late = await page.evaluate(measure);
       srv.state.delayFonts = 0; await jctx.close();
+      expect(late.fonts.join('|') === ref.fonts.join('|'), `${bt}: fonts loaded match the reference even when they arrive 400ms late`, late.fonts, ref.fonts);
       expect(jump.f0 === 0, `${bt}: the jump check is real (no fontdant font loaded at DOMContentLoaded)`, jump.f0);
       expect(jump.move <= 2 && jump.cls <= 0.01, `${bt}: no jump when fonts arrive 400ms late (boot page)`, jump);
       log.push(`${bt}: plain = boot = React = Svelte across ${Object.keys(ref.styles).length} styles; no flash; late fonts move ${jump.move.toFixed(2)}px${bt === 'chromium' ? ', CLS ' + jump.cls.toFixed(4) : ''}`);

@@ -20,7 +20,7 @@ export function measure() {
   }
   const root = getComputedStyle(document.documentElement), body = getComputedStyle(document.body), c = document.querySelector('[data-colors]');
   out.colors = { bg: root.getPropertyValue('--fr-bg').trim(), text: root.getPropertyValue('--fr-text').trim(), muted: root.getPropertyValue('--fr-muted').trim(), sampleColor: c ? getComputedStyle(c).color : null, sampleBg: c ? getComputedStyle(c).backgroundColor : null, bodyBg: body.backgroundColor };
-  out.fonts = [...document.fonts].filter((f) => f.status === 'loaded' && !/ fallback"?$/.test(f.family)).map((f) => f.family.replace(/"/g, '')).filter((f, i, a) => a.indexOf(f) === i).sort();
+  out.fonts = [...document.fonts].filter((f) => f.status === 'loaded' && !/ fallback"?$/.test(f.family)).map((f) => f.family.replace(/"/g, '')).concat(window.__fdServed || []).filter((f, i, a) => a.indexOf(f) === i).sort();
   // every url() in the page's @font-face rules (Resource Timing misses preloads over custom schemes)
   out.fontSrcs = [];
   for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) if (r instanceof CSSFontFaceRule) for (const m of (r.style.getPropertyValue('src') || '').matchAll(/url\("?([^")]+)"?\)/g)) out.fontSrcs.push(m[1]); }
@@ -28,10 +28,24 @@ export function measure() {
   return out;
 }
 
-/** wait for the specimen and its fonts in a page (Playwright page or anything with evaluate) */
+/** wait for the specimen and its fonts in a page (Playwright page or anything with evaluate).
+    The mono face is font-display: optional, so on a slow machine the browser may skip it for this page load (Firefox then
+    reports it as "error", as it would a wrong address). For such a skipped face the file itself is fetched: if it arrives,
+    the target serves it and it counts as loaded (window.__fdServed); a wrong address still fails the fetch, so the fonts
+    comparison still catches a broken target instead of depending on timing. */
 export async function settle(page) {
   await page.waitForFunction(() => document.querySelector('#spec [data-style]'));
-  await page.evaluate(async () => { await document.fonts.ready; for (const el of document.querySelectorAll('#spec [data-style]')) el.offsetHeight; await document.fonts.ready; });
+  await page.evaluate(async () => {
+    await document.fonts.ready; for (const el of document.querySelectorAll('#spec [data-style]')) el.offsetHeight; await document.fonts.ready;
+    const fam = (s) => String(s).split(',')[0].trim().replace(/"/g, '');
+    const used = new Set([...document.querySelectorAll('#spec [data-style]')].map((el) => fam(getComputedStyle(el).fontFamily)));
+    const skipped = new Set([...document.fonts].filter((f) => f.display === 'optional' && f.status !== 'loaded' && used.has(fam(f.family))).map((f) => fam(f.family)));
+    skipped.forEach((n) => { if ([...document.fonts].some((f) => fam(f.family) === n && f.status === 'loaded')) skipped.delete(n); });
+    const src = {};
+    for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; }
+      for (const r of rules) if (r instanceof CSSFontFaceRule) { const n = fam(r.style.getPropertyValue('font-family')), m = /url\("?([^")]+)"?\)/.exec(r.style.getPropertyValue('src') || ''); if (m && skipped.has(n) && !src[n]) src[n] = new URL(m[1], sh.href || location.href).href; } }
+    window.__fdServed = (await Promise.all([...skipped].map(async (n) => { try { const r = await fetch(src[n]); return r.ok && (await r.arrayBuffer()).byteLength > 0 ? n : null; } catch { return null; } }))).filter(Boolean);
+  });
 }
 
 /** field-by-field differences (fonts: the real faces; metric-matched fallbacks load only where text paints before them) between two measurements (ignores origin, protocol, fontUrls) */
