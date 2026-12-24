@@ -24,6 +24,8 @@
     ["kitchen/src/shell.js", "shell.js"],
     ["kitchen/src/point.js", "point.js"],
     ["kitchen/src/update.js", "update.js"],
+    ["kitchen/src/spacing.js", "spacing.js"],
+    ["kitchen/src/quiet.js", "quiet.js"],
     ["kitchen/src/steps.js", "steps.js"]
   ],
   "styles": [
@@ -31,6 +33,7 @@
     ["fontdant/src/panel.css", "fd-panel.css"],
     ["kitchen/src/shell.css", "shell.css"],
     ["kitchen/src/passview.css", "passview.css"],
+    ["kitchen/src/quiet.css", "quiet.css"],
     ["kitchen/src/update.css", "update.css"]
   ],
   "extras": [
