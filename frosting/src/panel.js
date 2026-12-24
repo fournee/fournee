@@ -628,11 +628,21 @@
         var i = sw.querySelector('[data-k]'); sw.classList.toggle('is-pointed', !!i && pointed.indexOf(i.getAttribute('data-k')) >= 0);
       });
     }
+    // the row is marked at once, but the panel scrolls to it only once the pointer has rested on one thing for a moment:
+    // passing over the page on the way to the drawer's own buttons (Esc, the step tabs) must not move the drawer
+    var HOVER_SCROLL_MS = 700, scrollWait = null;
     function highlight(names) {
       pointed = names == null ? [] : [].concat(names).filter(function (n) { return typeof n === 'string'; });
       markPointed();
+      clearTimeout(scrollWait); scrollWait = null;
       var first = pointed.map(swatchInput).filter(Boolean)[0];
-      if (first && first.closest('.fr-sw').scrollIntoView) first.closest('.fr-sw').scrollIntoView({ block: 'nearest' });
+      if (!first) return;
+      var want = pointed.join(' ');
+      scrollWait = setTimeout(function () {
+        scrollWait = null;
+        if (pointed.join(' ') !== want) return;
+        var sw = first.closest('.fr-sw'); if (sw && sw.scrollIntoView) sw.scrollIntoView({ block: 'nearest' });
+      }, HOVER_SCROLL_MS);
     }
     function rolesShown() { return roles.map(function (r) { return { name: r.name, label: r.label, hex: state.draft[r.name] }; }); }
 

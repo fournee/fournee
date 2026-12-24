@@ -206,6 +206,20 @@ for (const name of only ? [only] : ['chromium', 'firefox']) {
   await hover('#pt-two'); await hover('#pt-one');
   ok(await labelText() === fx.soloLabel, 'ticking it again brings the label back');
 
+  // 9b. passing over the page on the way to the drawer's own buttons does not scroll the drawer; resting does
+  const pull = () => page.evaluate(() => document.querySelector('.pull').scrollTop);
+  await page.evaluate(() => { document.querySelector('.pull').scrollTop = 0; });
+  await page.mouse.move(5, 5); await page.waitForTimeout(800);
+  await page.evaluate(() => { document.querySelector('.pull').scrollTop = 0; });
+  const one = await page.$eval('#pt-one', (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  const esc = await page.evaluate(() => { const r = document.querySelector('#mise-tab-expo').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });   // the drawer's top row, where Esc sits in an app
+  await page.mouse.move(one[0], one[1]); await page.waitForTimeout(150);
+  await page.mouse.move(esc[0], esc[1], { steps: 5 });
+  ok(await pull() === 0, 'passing over the page on the way to Esc leaves the drawer at the top: ' + await pull());
+  await page.mouse.move(one[0], one[1]); await page.waitForTimeout(1000);
+  ok(await pull() > 0, 'resting on an element scrolls the drawer to its row: ' + await pull());
+  await page.mouse.move(5, 5);
+
   // 10. the panel in the page's flow (it scrolls with the page): highlighting a row never moves the page
   await page.evaluate(() => { document.querySelector('.pull').style.cssText = ''; window.scrollTo(0, 0); });
   await page.mouse.move(5, 5);
