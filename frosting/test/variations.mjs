@@ -3,7 +3,7 @@
 //  V2 every result passes every contract (the same checks as the gallery's looks); names are '<notch> <n>'
 //  V3 the same seed gives the same looks; different seeds give different ones; an item's seed rebuilds it alone
 //  V4 a missing bg, accent or button falls back like the panel's Build does
-//  M1 monoPlus: every role but the accent family and the button is a grey (OKLCH chroma ≤ 0.012) tinted toward
+//  M1 monoPlus: every role but the accent family, the button, status (ok/warn/bad), series and tags is a grey (OKLCH chroma ≤ 0.012) tinted toward
 //     the one colour's hue, the look stays light or dark, the accent and button keep that colour's hue, all readable
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -91,7 +91,7 @@ for (const st of [{ bg: '#0E0B1A', a: '#FF3EA5', b: '#00E5FF' }, { bg: '#1F3FBF'
 }
 
 // M1 Greys + one colour
-const KEEP = (n) => n === 'button' || n === 'button-hover' || n === 'accent' || n.startsWith('accent-');
+const KEEP = (n) => n === 'button' || n === 'button-hover' || n === 'accent' || n.startsWith('accent-') || /^(ok|warn|bad)(-|$)/.test(n) || /^(series|tag)-/.test(n);
 const looks = G.presets().map((p) => ({ name: p.name, colors: p.colors }));
 const ones = ['#FF3EA5', '#1D4ED8', '#2E7D4F', '#B45309', '#00E5FF', '#6B2D5C', '#444444'];
 let greyChecked = 0;

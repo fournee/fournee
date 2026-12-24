@@ -280,7 +280,8 @@
      none when hex is itself a grey), lightness kept so the look stays light or dark; only the accent family
      (accent, accent-text and its hover and tint text, the accent tints, which the focus ring follows), button and
      button-hover keep hex, fitted to stay readable. Every contract passes. */
-  function keepsColour(name) { return name === 'button' || name === 'button-hover' || name === 'accent' || /^accent-/.test(name); }
+  // the one colour, plus status (ok, warn, bad) and the series and tag colours, which carry meaning by their hue
+  function keepsColour(name) { return name === 'button' || name === 'button-hover' || name === 'accent' || /^accent-/.test(name) || /^(ok|warn|bad)(-|$)/.test(name) || /^(series|tag)-/.test(name); }
   function monoPlus(look, one) {
     var src = (look && look.colors) || look || {}, H = lch().oklch(one), tint = H[1] < 0.02 ? 0 : 0.006;
     var tone = function (h) { return lch().inGamut([lch().oklch(h)[0], tint, H[2]]); };
@@ -295,6 +296,10 @@
     for (var pass = 0; pass < 2; pass++) grey.forEach(function (r) {
       var rules = rulesFor(r.name), o = lch().oklch(theme[r.name]);
       if (rules.length) theme[r.name] = fitLch([o[0], tint, H[2]], rules);
+    });
+    // status, series and tags keep their hues, fitted to read on the new greys
+    list.filter(function (r) { return !calc[r.name] && /^(ok|warn|bad|series-|tag-)/.test(r.name) && C.HEX.test(theme[r.name] || ''); }).forEach(function (r) {
+      var rules = rulesFor(r.name); if (rules.length) { var f = fit(theme[r.name], rules); if (f) theme[r.name] = f; }
     });
     // button text sits on the one colour: the grey ink that reads best on it, then the button fitted to that ink
     var bt = fitLch([isDark(theme.button) ? 0.97 : 0.18, tint, H[2]], [[theme.button, 4.5]]);

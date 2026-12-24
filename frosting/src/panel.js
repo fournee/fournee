@@ -74,7 +74,7 @@
     '      <button type="button" class="fr-link" data-unbuild hidden>Let go of my background</button></div>' +
     '    <div class="fr-drop" data-drop hidden tabindex="0" aria-label="Drop or paste a logo, screenshot or image">Drop a logo, screenshot or image here, paste one (Ctrl+V), or ' +
     '      <button type="button" class="fr-link" data-dropfile>choose a file</button><input type="file" accept="image/*" data-file hidden></div>' +
-    '    <form class="fr-site" data-site hidden><input type="url" placeholder="https://client-website.com" aria-label="The client\'s website address" data-siteurl>' +
+    '    <form class="fr-site" data-site hidden><input type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="client-website.com" aria-label="The client\'s website address" data-siteurl>' +
     '      <button type="submit" class="fr-btn fr-btn--ghost fr-btn--sm">Get its colours</button></form>' +
     '    <div class="fr-found" data-found hidden></div>' +
     '    <p class="fr-muted fr-build__note" data-buildnote aria-live="polite"></p><p class="fr-muted" data-bgnote></p></div>' +
@@ -516,7 +516,7 @@
     }
     function showVars(v) {
       if (!varsOn) return;
-      vars = { spec: v.spec, label: v.label, short: v.label.replace(/^your /, ''), from: v.from, first: v.first || null, items: [] };
+      vars = { spec: v.spec, label: v.label, short: v.label.replace(/^your /, '').replace(/\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i, ''), from: v.from, first: v.first || null, items: [] };
       monoAt = 0; rollVars();
     }
     function likeThis(item) {

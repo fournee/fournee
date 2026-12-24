@@ -66,7 +66,9 @@ try {
   const out = l.stdout;
   ok(/1\s+app-one\s+web\/static\/theme\/FOURNEE_VERSION/.test(out), '--list shows app-one and its copy', out);
   ok(/2\s+app-two\s+vendor\/FOURNEE-VERSION\.txt/.test(out), '--list shows app-two (legacy FOURNEE-VERSION.txt, nested folder)', out);
-  if (old) ok(/app-one.*\b2 behind\b/.test(out), '--list says app-one is 2 Fournée commits behind', out);
+  // HEAD~2 is two first-parent steps back; after a merge more commits than that lie between, so count them as git does
+  const n = old ? git(root, 'rev-list', '--count', `${old}..HEAD`).trim() : null;
+  if (old) ok(new RegExp('app-one.*\\b' + n + ' behind\\b').test(out), `--list says app-one is ${n} Fournée commits behind`, out);
   ok(/app-two.*unknown commit/.test(out), '--list says app-two is on an unknown commit', out);
   ok(/app-one.*yes \(1\)/.test(out), '--list shows app-one has uncommitted changes', out);
   ok(/app-two.*\bno\b.*no update command/.test(out), '--list shows app-two is clean and has no update command', out);

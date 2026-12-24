@@ -186,7 +186,8 @@
     if (big.length) groups = big;
 
     // the backdrop comes back only if it is not paper (or nothing else is left)
-    var keepBd = bd && (!groups.length || !isPaper(bd.lab));
+    // a near-black backdrop that fills the picture is a dark site's background, not paper: it comes back
+    var keepBd = bd && (!groups.length || !isPaper(bd.lab) || (bd.lab[0] < 0.2 && bd.n / total > FILL));
     while (groups.length + (keepBd ? 1 : 0) > max && groups.length > 1) mergeAt(closest());
     if (keepBd && groups.length + 1 > max) keepBd = false;   // max 1 and a backdrop: the ink wins
     var all = keepBd ? groups.concat([bd]) : groups.slice();

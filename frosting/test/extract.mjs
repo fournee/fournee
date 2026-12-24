@@ -174,5 +174,15 @@ const WHITE = [255, 255, 255, 255];
   expect(/not a picture/.test(r4), 'E7 a plain object is refused', r4);
 }
 
+// a dark website screenshot: a near-black #111111 background that fills it is the background, not paper
+{
+  const c = canvas(120, 80, [17, 17, 17, 255]);
+  paint(c, rect(20, 20, 60, 60), '#F5C518'); paint(c, rect(70, 30, 100, 50), '#EEEEEE');
+  const out = read(c);
+  valid(out, 'dark site');
+  const bg = out.find((q) => q.guess === 'bg');
+  expect(bg && dE(bg.hex, '#111111') < 3, 'a near-black background that fills the picture comes back as bg', JSON.stringify(out));
+  expect(out.some((q) => dE(q.hex, '#F5C518') < 3), 'its yellow ink comes back', JSON.stringify(out));
+}
 console.log(fails ? `FAIL: ${fails} failures` : 'PASS: picture reader on synthetic logos (two inks on white, ink on transparent, dark background, touching inks, photo strip, blank, max, refusals)');
 if (fails) process.exitCode = 1;

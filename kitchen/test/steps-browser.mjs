@@ -1,6 +1,6 @@
 // The Fournée steps in real browsers (Chromium and Firefox), in the order you use them:
 //  - four numbered steps (Frosting, Fontdant, Spec, Expo), each with a tip, no Publish until Expo
-//  - Frosting: Build around a colour first; 🎲 is the first ready-made look; then Every role, My palettes, the extras
+//  - Frosting: Build around a colour or picture first; 🎲 is the first ready-made look; then Every role, My palettes, the extras
 //  - Fontdant: 🎲 is the first preset card; Faces, Size, Mode, Add a font in that order
 //  - Spec: House spec banner; Try another (NASA) → the rules side by side, what would fail, Fit (the page changes),
 //    Before puts it back, Adopt keeps it and the Spec badge says NASA; Keep restores your look exactly
@@ -48,7 +48,7 @@ for (const name of only ? [only] : ['chromium', 'firefox']) {
 
   // Frosting: order of sections, lucky first
   const heads = await page.$$eval('[data-body="frosting"] .fr-pal > h3, [data-body="frosting"] .fr-pal__extras > h3', (hs) => hs.map((h) => h.childNodes[0].textContent.trim()));
-  ok(heads.join('|') === 'Build around a colour|Ready-made looks|Every role|My palettes|Tiles', 'Frosting order: ' + heads.join('|'));
+  ok(heads.join('|') === 'Build around a colour or picture|Ready-made looks|Every role|My palettes|Tiles', 'Frosting order: ' + heads.join('|'));
   ok(await page.$eval('[data-grid] > :first-child', (b) => b.hasAttribute('data-lucky')), '🎲 is the first ready-made look');
   await page.click('[data-grid] [data-lucky]');
   ok(await page.$eval('[data-grid] [data-lucky]', (b) => b.getAttribute('aria-pressed') === 'true'), 'lucky card shows it is on');
