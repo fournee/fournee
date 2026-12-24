@@ -1,5 +1,30 @@
 # Changelog
 
+## v1.9.0 · 24 Dec 2026
+
+Build a look around a client's logo, a screenshot, any picture or a web address, then roll variations of it. No role,
+contract, preset look or library entry changes value; an app on 1.8 upgrades by re-copying the panel.
+
+- **Build around a picture.** In the steps panel, drop, paste (Ctrl+V) or choose a logo, a screenshot or any image.
+  Fournée reads its real ink colours, not the white paper behind them (a dark site's near-black background is kept as
+  the background), shows them as chips, puts the likeliest background, brand and button colours in the pins, and
+  builds. The new `extract.js` (`FrostingExtract`) does the reading; `panel.js` loads it from beside itself, and
+  `delivery/panel-files.json` lists it, so `vendor-panel.mjs` copies it for you.
+- **Build around a web address.** Type `client-website.com` and press "Get its colours". The shared fournee-colours
+  Worker reads the site's own colours and its logo; anything it can't reach says to paste a screenshot instead. It is
+  on by default; pass `siteColours: '<url>'` to `mount` to use your own copy (`colours-worker/`), or
+  `siteColours: false` to leave the address box out.
+  An app with a Content-Security-Policy adds `https://fournee-colours.chromaglow.workers.dev` to `connect-src`.
+  Pictures need nothing extra: they are read straight from their bytes, so `img-src` without `blob:` still works.
+- **Variations.** Every build, and any ready-made look's new "More like this", shows a row of schemes made from it,
+  each passing every readability check. A Range slider runs from "Just these colours" to "Far out"; each press of More
+  rolls a new row one notch wider, and Pin holds the range where it is. `FrostingGallery.variations` and `variation`
+  do the work.
+- **Greys + one colour.** Turns the look into greys with your one colour on the accent and buttons. Status (ok, warn,
+  bad), series and tag colours keep their hues, fitted to read on the new greys. `FrostingGallery.monoPlus`.
+- **Fixes.** The Fontdant family tabs wrap to a second line instead of overlapping in a narrow drawer; card captions
+  and pills are 12px (were 11px).
+
 ## v1.8.1 · 22 Dec 2026
 
 Fixes found while moving eight apps to v1.8.0.

@@ -1,5 +1,5 @@
 // v1.9: start from a picture or a web address, then variations, in the Frosting panel's steps mode, in Chromium and Firefox:
-//  - panel.js loads extract.js from beside itself (like picker.js); the drop area shows; the address box shows only with siteColours
+//  - panel.js loads extract.js from beside itself (like picker.js); the drop area shows; the address box shows unless siteColours is false
 //  - dropping a logo (two inks on white) puts its inks in the colour pins (not the white), shows them as found chips,
 //    builds, and fills "Variations of …" with six cards, the first "As built"
 //  - Range: starts at "Just these colours"; More moves it one notch; Pin stops it; the slider sets it
@@ -19,15 +19,16 @@ const only = process.argv[2];
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' };
 // extract.js is NOT listed: panel.js must fetch it itself
-const page = (site) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>start</title>
+const CSP = `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'">`;
+const page = (site, csp) => `<!doctype html><html lang="en"><head><meta charset="utf-8">${csp ? CSP : ''}<title>start</title>
 <link rel="stylesheet" href="/frosting/dist/frosting.css"><link rel="stylesheet" href="/fontdant/dist/fontdant.css"><link rel="stylesheet" href="/frosting/src/panel.css">
 <style>body{margin:0;background:var(--fr-bg);color:var(--fr-text)} #host{max-width:560px;margin-left:auto;padding:12px}</style>
 ${['frosting/dist/tokens.js', 'frosting/src/readability.js', 'frosting/src/fills.js', 'frosting/src/gallery.js', 'frosting/dist/store.js', 'kitchen/src/standards.js', 'frosting/src/panel.js'].map((f) => `<script src="/${f}"></script>`).join('')}
 </head><body><div id="host"></div>
-<script>window.p = FrostingPanel.mount(document.getElementById('host'), { steps: true${site ? ", siteColours: location.origin + '/w'" : ''} });</script></body></html>`;
+<script>window.p = FrostingPanel.mount(document.getElementById('host'), { steps: true, siteColours: ${site ? "location.origin + '/w'" : 'false'} });</script></body></html>`;
 const server = createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
-  if (u.pathname === '/' || u.pathname === '/nosite') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(page(u.pathname === '/')); return; }
+  if (u.pathname === '/' || u.pathname === '/nosite' || u.pathname === '/strict') { res.writeHead(200, { 'content-type': 'text/html' }); res.end(page(u.pathname === '/', u.pathname === '/strict')); return; }
   if (u.pathname === '/w/colours') {   // a stand-in for the fournee-colours Worker
     const bad = /broken/.test(u.searchParams.get('url') || '');
     res.writeHead(bad ? 502 : 200, { 'content-type': 'application/json' });
@@ -126,6 +127,21 @@ for (const name of only ? [only] : ['chromium', 'firefox']) {
   ok(!(await pg.isVisible('[data-site]')), `${name}: no address box without siteColours`);
 
   ok(!pageErrors.length, `${name}: no page errors (${pageErrors})`);
+  // a strict app (Front Desk's rules: img-src 'self' data:, no blob:) still reads a dropped picture
+  const strict = await browser.newPage(); const cspErr = []; strict.on('pageerror', (e) => cspErr.push(String(e.message || e)));
+  await strict.goto(base + '/strict'); await strict.evaluate(() => window.p.ready);
+  await strict.waitForFunction(() => !!window.FrostingExtract, null, { timeout: 5000 }).catch(() => {});
+  await strict.evaluate(async () => {
+    const c = document.createElement('canvas'); c.width = 160; c.height = 80;
+    const x = c.getContext('2d'); x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, 160, 80); x.fillStyle = '#0B3D91'; x.fillRect(20, 15, 50, 50); x.fillStyle = '#E4002B'; x.fillRect(90, 15, 50, 50);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    const dt = new DataTransfer(); dt.items.add(new File([blob], 'acme-logo.png', { type: 'image/png' }));
+    document.querySelector('[data-drop]').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+  });
+  await strict.waitForSelector('[data-vars]:not([hidden])', { timeout: 5000 }).catch(() => {});
+  ok(await strict.isVisible('[data-vars]'), `${name}: under a strict Content-Security-Policy (no blob:) a dropped logo still builds`);
+  ok(!cspErr.length, `${name}: no page errors under the strict policy (${cspErr})`);
+  await strict.close();
   await browser.close();
 }
 server.close();

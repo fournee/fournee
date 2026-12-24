@@ -225,7 +225,9 @@
   }
   function decode(blob) {
     var msg = 'That picture could not be read. It may be damaged, or in a format this browser cannot open.';
-    if (typeof document !== 'undefined' && typeof Image !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+    var hasImg = typeof document !== 'undefined' && typeof Image !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL;
+    // through a blob: address; a strict Content-Security-Policy (img-src without blob:) refuses it
+    function viaImg() {
       return new Promise(function (resolve, reject) {
         var url = URL.createObjectURL(blob), img = new Image();
         img.onload = function () { resolve({ src: img, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, done: function () { URL.revokeObjectURL(url); } }); };
@@ -233,10 +235,12 @@
         img.src = url;
       });
     }
+    // straight from the bytes: no address, so no CSP rule applies (PNG, JPEG, WebP, GIF; not SVG), so it goes first
     if (typeof createImageBitmap === 'function') {
       return createImageBitmap(blob).then(function (bm) { return { src: bm, w: bm.width, h: bm.height, done: function () { if (bm.close) bm.close(); } }; },
-        function () { throw new Error(msg); });
+        function () { if (hasImg) return viaImg(); throw new Error(msg); });
     }
+    if (hasImg) return viaImg();
     return fail('Pictures cannot be read here: this browser has no canvas.');
   }
   function draw(pic, opts) {

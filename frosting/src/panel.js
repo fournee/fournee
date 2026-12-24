@@ -93,6 +93,9 @@
     '  <section class="fr-pal__extras" data-extras hidden><h3 data-extrastitle></h3><div data-extrasbody></div></section>' +
     '</div>';
   var PIN_ROLES = [['bg', 'Background'], ['a', 'Accent (brand)'], ['b', 'Button']];
+  // v1.9: the shared fournee-colours Worker (colours-worker/) reads a web address's colours for Build around a picture.
+  // An app can point at its own copy with { siteColours: '<url>' } or turn the address box off with { siteColours: false }.
+  var SITE_COLOURS = 'https://fournee-colours.chromaglow.workers.dev';
 
   /* mount(container, { store, target, prefix, onChange, flash, base, scope, roles, labels, type, steps, extras })
      type: { get() -> fontdant look, set(look) } lets Fit to a standard move type too (the Fournée shell passes the Fontdant tab) */
@@ -446,6 +449,7 @@
       badge();
     }
     /* ── v1.9: start from a picture or a web address, then variations (Range, More, Greys + one colour) ── */
+    var siteBase = opts.siteColours === false ? null : (opts.siteColours || SITE_COLOURS);
     var varsOn = !!(steps && G.variations), source = null, found = [];
     var vars = null, range = 0, pinned = false, monoAt = 0;
     var RANGES = ['Just these colours', 'Close', 'Wider', 'Opposite', 'Three-way', 'Far out'];
@@ -485,7 +489,7 @@
       X.fromImage(blob, { max: 5 }).then(function (list) { gotColours(list, label, 'picture'); }).catch(function (err) { flash(err && err.message || 'Couldn\'t read that picture.', true); });
     }
     function readSite(addr) {
-      var base = String(opts.siteColours).replace(/\/+$/, ''), url = addr.trim();
+      var base = String(siteBase).replace(/\/+$/, ''), url = addr.trim();
       if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
       var name; try { name = new URL(url).hostname; } catch (err) { flash('That doesn\'t look like a web address.', true); return; }
       flash('Fetching ' + name + '…');
@@ -547,7 +551,7 @@
         for (var i = 0; i < items.length; i++) if (items[i].type && items[i].type.indexOf('image/') === 0) { e.preventDefault(); readPicture(items[i].getAsFile(), 'your pasted picture'); return; }
       });
     }
-    if (steps && opts.siteColours && el.site) {
+    if (steps && siteBase && el.site) {
       el.site.hidden = false;
       el.site.addEventListener('submit', function (e) { e.preventDefault(); if (el.siteUrl.value.trim()) readSite(el.siteUrl.value); });
     }
