@@ -15,6 +15,7 @@
     "catalog": "npm --prefix frosting run catalog",
     "test:catalog": "node catalog/build.mjs && node catalog/test.mjs",
     "test:delivery": "npm --prefix delivery test",
+    "test:worker": "npm --prefix colours-worker test",
     "install:delivery": "npm --prefix delivery ci",
     "playground": "node scripts/playground.mjs",
     "export:desktop": "node delivery/scripts/desktop.mjs",

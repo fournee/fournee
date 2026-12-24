@@ -1,0 +1,20 @@
+{
+  // fournee-colours: reads a site's colours and logo for the Fournée panel (spec v1.9, steps 9-11).
+  // Runs on its own *.workers.dev address: no routes, no custom domain, no DNS record.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fournee-colours",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Per-address limit: 30 requests a minute for each visitor's IP (CF-Connecting-IP).
+  // namespace_id is a number we choose; Cloudflare sets it up on the first deploy.
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "1901",
+      "simple": { "limit": 30, "period": 60 }
+    }
+  ],
+  "observability": { "enabled": true }
+}
