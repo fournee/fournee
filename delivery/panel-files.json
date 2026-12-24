@@ -6,6 +6,7 @@
     ["frosting/src/gallery.js", "gallery.js"],
     ["frosting/src/fills.js", "fills.js"],
     ["frosting/dist/store.js", "store.js"],
+    ["frosting/src/extract.js", "extract.js"],
     ["frosting/src/picker.js", "picker.js"],
     ["frosting/src/panel.js", "panel.js"],
     ["fontdant/dist/type-tokens.js", "type-tokens.js"],

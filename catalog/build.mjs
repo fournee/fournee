@@ -44,7 +44,7 @@ const files = {
   'kitchen/src/recipe.js': 'recipe.js', 'kitchen/src/sprinkles.js': 'sprinkles.js', 'kitchen/src/standards.js': 'standards.js',
   'kitchen/src/pass.js': 'pass.js', 'kitchen/src/passview.js': 'passview.js', 'kitchen/src/passview.css': 'passview.css',
   'kitchen/src/shell.js': 'shell.js', 'kitchen/src/shell.css': 'shell.css', 'kitchen/src/steps.js': 'steps.js',
-  'kitchen/src/point.js': 'point.js', 'frosting/src/picker.js': 'picker.js',
+  'kitchen/src/point.js': 'point.js', 'frosting/src/picker.js': 'picker.js', 'frosting/src/extract.js': 'extract.js',
 };
 for (const [from, to] of Object.entries(files)) copyFileSync(join(root, from), join(assets, to));
 // fontdant-fonts.css points at ../fonts/, which is site/fonts from assets/
