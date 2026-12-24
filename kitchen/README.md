@@ -46,6 +46,24 @@ KitchenShell.mount(el, { tabs: [
 ] });
 ```
 
+## The quiet layout and Spacing (optional)
+`KitchenSteps.mount(el, { layout: 'quiet' })` shows the same four steps with much less on screen: each step is a closed
+toggle, one open at a time, with its sections as closed toggles inside, and Compare, Discard and Publish in a foot that stays
+in view. Pass `onRevert` (and `canRevert`) for a Revert button too, if your app keeps the look before the last Publish.
+Nothing is removed from the panel except the tab bar with its badges and the hold-to-compare tip; the controls are the same ones.
+
+`spacing` adds sliders for your app's own distances at the end of Fontdant, in either layout, saved by the same Publish:
+
+```js
+spacing: { store: KitchenSpacing.store(adapter), fields: [
+  { key: 'section', label: 'Between sections', def: 2, min: 0.5, max: 8 },   // rem; your CSS reads var(--sp-section)
+] }
+```
+
+`KitchenSpacing.css(fields, values)` writes the same variables for a build or first paint. Spacing isn't part of `recipe.json`.
+Both need their file (`src/quiet.js`, `src/spacing.js`) loaded before `steps.js`, plus `src/quiet.css`; `load-panel.js` does that.
+See [ADR 0002](../docs/decisions/0002-quiet-layout-and-spacing.md).
+
 ## Hold to compare and Publish (v1.7.0)
 
 `KitchenSteps.mount` gives every step a **Publish** button in the bar (a dot while something isn't published; it opens a

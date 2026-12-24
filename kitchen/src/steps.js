@@ -26,6 +26,11 @@
      point?: false     turns off point at it, change it (v1.8.0; on by default when kitchen/src/point.js is loaded)
      updates?: false   leaves out the upgrade notice in the bar (v1.8.0; only there when FourneeUpdate is loaded)
      publishBar?: false   leaves out the bar's Publish button, for an app whose drawer has its own Publish (v1.8.1; Expo keeps its own)
+     spacing?: { fields, store, target?, prefix? }   a Spacing section at the end of Fontdant (kitchen/src/spacing.js, loaded
+                      before this file): sliders for the app's own distances, saved by the same Publish
+     layout?: 'quiet'  the steps and their sections as closed toggles, with Compare, Discard and Publish in a foot that
+                      stays in view (kitchen/src/quiet.js, loaded before this file). The bar, its badges and the hint aren't shown.
+     onRevert?(), canRevert?()   quiet layout: a Revert button too, for an app that keeps the look before the last Publish
    }) → { ready, show(step), frosting, fontdant, recipe(), refresh(), summary(), load(recipe), peek(on), peeking(), point(), destroy() }
 
    Hold to compare (v1.7.0): hold the left mouse button on the page (anywhere outside the panel, or outside anything
@@ -58,13 +63,14 @@
   function mount(container, opts) {
     opts = opts || {};
     var FC = root.FrostingColor, G = root.FrostingGallery, K = root.KitchenStandards, P = root.KitchenPass, R = root.KitchenRecipe, S = root.KitchenSprinkles, FT = root.FontdantTokens;
+    var space = null, quiet = null, saves = 'colour, type, ' + (opts.spacing ? 'spacing, ' : '') + 'spec and Sprinkles together';
     var spr = opts.sprinkles || null, frost = null, type = null, spec = null, expo = null, shell = null;
     var roleNames = G.roles().map(function (r) { return r.name; });
 
     // who a Publish reaches: the whole project (the default), or only the person publishing (an app where each person keeps their own look)
     var SAY = opts.publishFor === 'you'
-      ? { send: 'One Publish saves colour, type, spec and Sprinkles together, as your own look. Other people keep theirs.', done: 'Published. This is your look now.', draft: 'Draft saved. Your look stays as it is until you publish.' }
-      : { send: 'One Publish saves colour, type, spec and Sprinkles together, for everyone.', done: 'Published. Everyone sees this look now.', draft: 'Draft saved. Nothing changes for others until you publish.' };
+      ? { send: 'One Publish saves ' + saves + ', as your own look. Other people keep theirs.', done: 'Published. This is your look now.', draft: 'Draft saved. Your look stays as it is until you publish.' }
+      : { send: 'One Publish saves ' + saves + ', for everyone.', done: 'Published. Everyone sees this look now.', draft: 'Draft saved. Nothing changes for others until you publish.' };
     function standard() { var d = frost ? frost.draft() : {}; return d.standard || null; }
     function profile(id) { return id && K ? K.get(id) : null; }
     function recipe(std) {
@@ -77,7 +83,7 @@
     function run(std) { return P.run(recipe(std), Object.assign({ standard: std !== undefined ? std : standard() }, opts.passOpts || {})); }
 
     var busy = false, cmpr = null, point = null, usePoint = !!(root.KitchenPoint && opts.point !== false);
-    function pending() { return !!((frost && frost.pending && frost.pending()) || (type && type.pending && type.pending()) || (spr && spr.pending())); }
+    function pending() { return !!((frost && frost.pending && frost.pending()) || (type && type.pending && type.pending()) || (spr && spr.pending()) || (space && space.pending())); }
     function changed() {
       if (busy) return; busy = true;
       try {
@@ -120,12 +126,16 @@
           var body = frame(el, i);
           if (st.id === 'frosting') return (frost = root.FrostingPanel.mount(body, Object.assign({}, opts.colours, { steps: true, flash: opts.flash, onChange: changed,
             type: { get: function () { return type ? type.draft() : null; }, set: function (l) { if (type) type.wear(l); } } })));
-          if (st.id === 'fontdant') return (type = root.FontdantPanel.mount(body, Object.assign({}, opts.type, { steps: true, flash: opts.flash, onChange: changed })));
+          if (st.id === 'fontdant') {
+            type = root.FontdantPanel.mount(body, Object.assign({}, opts.type, { steps: true, flash: opts.flash, onChange: changed }));
+            if (opts.spacing && root.KitchenSpacing) mountSpacing(body);
+            return type;
+          }
           if (st.id === 'spec') return (spec = mountSpec(body));
           return (expo = mountExpo(body));
         } };
       }),
-      onTab: function (id) { if (cmpr) cmpr.enter(id); if (id !== 'spec' && spec) spec.leave(); if (id === 'spec' && spec) spec.refresh(); if (id === 'expo' && expo) expo.refresh(); if (cmpr) cmpr.entered(id); },
+      onTab: function (id) { if (cmpr) cmpr.enter(id); if (id !== 'spec' && spec) spec.leave(); if (id === 'spec' && spec) spec.refresh(); if (id === 'expo' && expo) expo.refresh(); if (cmpr) cmpr.entered(id); if (quiet) quiet.open(id); },
       tools: function (el) {
         el.innerHTML = '<span class="mise-steps__tools">' +
           (opts.compare === false ? '' : '<button type="button" class="fr-btn fr-btn--ghost fr-btn--sm mise-peekbtn" data-peekbtn aria-pressed="false" title="Hold to see how this step started">Hold to compare</button>') +
@@ -137,7 +147,7 @@
     });
     container.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-step-go]'); if (!b) return;
-      shell.show(b.getAttribute('data-step-go')); var top = container.querySelector('.mise-shell'); if (top && top.scrollIntoView) top.scrollIntoView({ block: 'start' });
+      shell.show(b.getAttribute('data-step-go')); if (quiet) return; var top = container.querySelector('.mise-shell'); if (top && top.scrollIntoView) top.scrollIntoView({ block: 'start' });
     });
     // every step mounts now (the shell mounts lazily), so Spec and Expo can judge colour and type from the start
     shell.show('fontdant'); shell.show('spec'); shell.show('expo'); shell.show('frosting');
@@ -148,10 +158,10 @@
     sheet.className = 'mise-pubsheet'; sheet.setAttribute('data-pubsheet', ''); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Publish'); sheet.hidden = true;
     barEl.appendChild(sheet);
     var topPub = container.querySelector('[data-toppub]');
-    function paintDot() { var d = container.querySelector('[data-pubdot]'); if (d && topPub) { var p = pending(); d.hidden = !p; topPub.title = p ? 'You have changes that aren\'t published yet' : 'Everything is published'; } }
+    function paintDot() { if (quiet) quiet.refresh(pending()); var d = container.querySelector('[data-pubdot]'); if (d && topPub) { var p = pending(); d.hidden = !p; topPub.title = p ? 'You have changes that aren\'t published yet' : 'Everything is published'; } }
     function doPublish() {
-      return frost.publish().then(function () { return type && type.publish(); }).then(function () { return spr && spr.publish(); })
-        .then(function () { paintDot(); if (expo) expo.refresh(); if (opts.onPublished) opts.onPublished(); });
+      return frost.publish().then(function () { return type && type.publish(); }).then(function () { return spr && spr.publish(); }).then(function () { return space && space.publish(); })
+        .then(function () { paintDot(); if (expo) expo.refresh(); if (opts.onPublished) opts.onPublished(); if (quiet) quiet.refresh(pending()); });
     }
     function openSheet() {
       var res = run(), h = res.summary.hard, w = res.summary.warn;
@@ -181,13 +191,33 @@
 
     /* ── Hold to compare: how this step started (KitchenSteps.compare, below) ── */
     cmpr = opts.compare === false ? null : compare(container, {
-      frost: function () { return frost; }, type: function () { return type; }, active: function () { return shell.active(); },
+      frost: function () { return frost; }, type: function () { return type; }, space: function () { return space; }, active: function () { return shell.active(); },
       order: ['frosting', 'fontdant', 'spec', 'expo'], fromPublished: { frosting: 1, expo: 1 }, names: { fontdant: 'Fontdant', spec: 'Spec' },
-      key: function () { return JSON.stringify(recipe()); },
+      key: function () { return JSON.stringify([recipe(), space && space.draft()]); },
       button: container.querySelector('[data-peekbtn]'), status: container.querySelector('[data-peekstatus]'), hintAfter: barEl,
       point: usePoint ? function (on) { if (point) point.setEnabled(on); } : null,
     });
     function peek(on, src) { if (cmpr) cmpr.peek(on, src); }
+
+    /* ── Spacing: the app's own distances, at the end of Fontdant ── */
+    function mountSpacing(body) {
+      var sec = document.createElement('section'); sec.className = 'mise-steps__space'; sec.setAttribute('data-spacesec', '');
+      sec.innerHTML = '<h3>Spacing ' + tipi('How much room the page leaves between and inside its parts.') + '</h3><div></div>';
+      body.appendChild(sec);
+      // its events stay in it, so the Fontdant panel doesn't take the sliders for its own
+      ['input', 'change', 'keydown'].forEach(function (t) { sec.addEventListener(t, function (e) { e.stopPropagation(); }); });
+      space = root.KitchenSpacing.mount(sec.lastChild, Object.assign({ target: frost ? frost.target : undefined }, opts.spacing, { onChange: changed }));
+    }
+
+    /* ── Discard: back to the published look, saved drafts included ── */
+    function discard() {
+      frost.setDraft(clone(frost.published()));
+      if (type) type.wear(clone(type.published()));
+      if (spr && spr.pending()) spr.set(spr.published());
+      if (space) space.discard();
+      changed();
+      return Promise.all([frost.save(), type ? type.save() : null]);
+    }
 
     /* ── 3 · Spec ── */
     function mountSpec(el) {
@@ -444,7 +474,16 @@
       return r;
     }
 
-    var ready = Promise.all([frost && frost.ready, type && type.ready, spr ? spr.load() : null]).then(function () {
+    if (opts.layout === 'quiet' && root.KitchenQuiet) {
+      var notSaid = function (what) { return function (err) { quiet.say(what + ': ' + err.message); }; };
+      quiet = root.KitchenQuiet.arrange(container, {
+        steps: STEPS, show: function (id) { shell.show(id); }, canRevert: opts.canRevert,
+        discard: function () { quiet.say(''); discard().catch(notSaid('Not discarded')); },
+        revert: opts.onRevert ? function () { quiet.say(''); Promise.resolve().then(opts.onRevert).then(paintDot).catch(notSaid('Not reverted')); } : null,
+      });
+    }
+
+    var ready = Promise.all([frost && frost.ready, type && type.ready, spr ? spr.load() : null, space && space.ready]).then(function () {
       if (cmpr) cmpr.start(); changed(); if (cmpr) cmpr.entered(shell.active());
       // point at it, change it: after the Frosting panel is ready, so its roles have their values
       if (usePoint && frost && !point) point = root.KitchenPoint.mount({ container: container, frost: frost, target: frost.target });
@@ -457,7 +496,7 @@
   /* ── Hold to compare ── the page as this step started, while you hold. Used by KitchenSteps.mount and by any panel
      built from the parts (the playground).
      compare(container, {
-       frost() → the Frosting panel, type() → the Fontdant panel (either may be missing), active() → the step shown,
+       frost() → the Frosting panel, type() → the Fontdant panel (either may be missing), space?() → Spacing, active() → the step shown,
        order: step ids in the order you use them, fromPublished: { id: 1 } steps that compare against the published look
        (the rest compare against the page as you entered them, kept until an earlier step changes), names: { id: 'Label' },
        key() → a string that changes when the look changes, button?, status?, hintAfter? (the hint goes after this element),
@@ -486,7 +525,7 @@
         else if (e.target.hasAttribute('data-pointlabel')) { var pon = e.target.checked; LS('fournee.pointlabel', pon ? 'on' : 'off'); if (o.point) o.point(pon); }
       });
     }
-    var F = function () { return o.frost && o.frost(); }, T = function () { return o.type && o.type(); };
+    var F = function () { return o.frost && o.frost(); }, T = function () { return o.type && o.type(); }, S = function () { return o.space && o.space(); };
     function live() { return document.getElementById('fontdant-live'); }
     function snapNow() {
       var f = F(), t = T(), l = live();
@@ -499,8 +538,8 @@
       if (t) { if (sn.mode == null) t.target.removeAttribute(t.modeAttr); else t.target.setAttribute(t.modeAttr, sn.mode); }
     }
     function publishedSnap() {   // the published look, painted for a moment and read back
-      var now = snapNow(), f = F(), t = T();
-      if (f && f.paintLook) f.paintLook(f.published()); if (t && t.paintLook) t.paintLook(t.published());
+      var now = snapNow(), f = F(), t = T(), s = S();
+      if (f && f.paintLook) f.paintLook(f.published()); if (t && t.paintLook) t.paintLook(t.published()); if (s) s.paintLook(s.published());
       var sn = snapNow(); put(now); return sn;
     }
     function entered(id) {

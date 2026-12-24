@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/fontdant/src/panel.css">
 <link rel="stylesheet" href="/kitchen/src/shell.css">
 <link rel="stylesheet" href="/kitchen/src/passview.css">
+<link rel="stylesheet" href="/kitchen/src/quiet.css">
 <style>
   body { margin: 0; background: var(--fr-bg); color: var(--fr-text); font: 15px/1.5 system-ui, sans-serif; }
   .pull { max-width: 520px; margin-left: auto; min-height: 100vh; padding: 12px 16px; background: var(--fr-surface); border-left: 1px solid var(--fr-border); box-sizing: border-box; }
@@ -38,6 +39,8 @@
 <script src="/kitchen/src/passview.js"></script>
 <script src="/kitchen/src/shell.js"></script>
 <script src="/kitchen/src/point.js"></script>
+<script src="/kitchen/src/spacing.js"></script>
+<script src="/kitchen/src/quiet.js"></script>
 <script src="/kitchen/src/steps.js"></script>
 <script>
   window.__errors = [];
@@ -54,6 +57,12 @@
     handoff: true, handoffName: 'Corner Bakery',
     publishFor: new URLSearchParams(location.search).get('for') || undefined,      // ?for=you: each person keeps their own look
     publishBar: new URLSearchParams(location.search).get('bar') === 'off' ? false : undefined,   // ?bar=off: no Publish in the bar (v1.8.1)
+    // ?layout=quiet: closed toggles and the foot; ?spacing=1: the app's own distances
+    layout: new URLSearchParams(location.search).get('layout') || undefined,
+    onRevert: function () { window.__reverted = (window.__reverted || 0) + 1; }, canRevert: function () { return window.__published > 0; },
+    spacing: new URLSearchParams(location.search).get('spacing') ? { store: KitchenSpacing.store(adapter), fields: [
+      { key: 'section', label: 'Between sections', def: 2, min: 0.5, max: 8 }, { key: 'cards', label: 'Between cards', def: 1, min: 0.25, max: 4 },
+      { key: 'card-padding', label: 'Inside cards', def: 1.5, min: 0.5, max: 4 }] } : undefined,
     onChange: function () { window.__changes++; },
     onPublished: function () { window.__published++; },
   });
