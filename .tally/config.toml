@@ -1,0 +1,35 @@
+prefix = "fournee"
+default_priority = 2
+actor = ""
+claim_lease = "2h"
+color = "auto"
+
+[types]
+custom = []
+containers = [
+    "epic",
+    "milestone",
+    "feature",
+    "story",
+]
+
+[providers]
+github = ""
+jira = ""
+linear = ""
+
+[log]
+file = true
+level = "info"
+retain_months = 3
+
+[export]
+auto = false
+auto_max_issues = 5000
+
+[upgrade]
+source = ""
+
+[remotes.org]
+provider = "org"
+enabled = false

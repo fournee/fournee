@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.9.1 · 25 Dec 2026
+
+Greys + one colour, made calmer and easier to see. No role, contract, preset look or library entry changes value; an
+app on 1.9.0 upgrades by re-copying the panel.
+
+- **Greys + one colour stays mostly grey.** Status (ok, warn, bad) keeps its green, amber and red but muted, so it
+  still means something without competing with your one colour. Tags and chart series are greys a lightness step
+  apart, each still readable as a shape. Only the accent, buttons and focus ring carry the colour.
+- **It shows what it did.** Each press adds its result as a card at the front of the Variations and says what changed;
+  a second press tries the next colour found, or says the look is already greys plus that colour.
+- **Rename a saved palette.** Each card in My palettes has Rename (Enter saves, Esc cancels, duplicate names refused).
+- **Fixes.** Moving the pointer across the page toward the drawer no longer scrolls the drawer; the upgrade tool
+  installs npm workspaces and tool folders before it runs an app's tests, and `docs/app-reference.md` lists the rules
+  an app's update command must keep.
+
 ## v1.9.0 · 24 Dec 2026
 
 Build a look around a client's logo, a screenshot, any picture or a web address, then roll variations of it. No role,

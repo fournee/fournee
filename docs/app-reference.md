@@ -52,7 +52,16 @@ it; do not design a different colour or font picker.
   (version and commit) and `panel-files.json` beside them. Load them with `FourneePanel.load(baseUrl)` from
   `load-panel.js`, so a new Fournée file never needs a new script tag. Also copy `delivery/src/apply.js`.
 - **Give the app an upgrade command**: `"fournee": { "update": "...", "test": "..." }` in its package.json (or a
-  `theme:update` script), so `scripts/upgrade-apps.mjs` can update it.
+  `theme:update` script), so `scripts/upgrade-apps.mjs` can update it. With no package.json, put the same object in a
+  `fournee.json` at the app's root. The command must keep these rules (each one broke a real upgrade on 2026-12-24):
+  - **Read Fournée from `FOURNEE_DIR` first**, then a command-line argument, and only then the checkout beside the app.
+    The upgrade tool runs the command in a worktree under the temp folder, where "beside the app" finds nothing.
+  - **Leave every vendored file in place**: `FOURNEE_VERSION`, `panel-files.json`, `load-panel.js` and the mark. A build
+    step that empties the panel folder must run `vendor-panel.mjs` again after it.
+  - **The test command must pass in a fresh checkout.** The tool installs the root lockfile, workspaces and nested
+    lockfiles first; anything else the tests need (a build output, a browser) the test command builds itself.
+  - **Write it down in the app** under "Updating Fournée" in its CLAUDE.md (or README): the update and test commands
+    and these rules, so a session changing the app's build keeps them.
 - **Copy the font library too** (`fontdant/fonts`, about 7 MB, each folder with its licence). Without the files, a face
   picked in step 2 cannot be shown or published.
 - **Load the panel only when the drawer opens.** It is about 900 KB of scripts; pages should not pay for it.

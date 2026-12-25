@@ -24,6 +24,20 @@ const SKIP_DIRS = new Set(['node_modules', '.git', 'worktrees', '.worktrees', 'b
 const MAX_DEPTH = 5;
 const COAUTHOR = 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>';
 
+// folders below an app (up to 3 deep) with their own package-lock.json and no node_modules yet: tool packages the tests use
+function nestedLocks(dir, depth = 0, out = []) {
+  if (depth > 3) return out;
+  let names = [];
+  try { names = readdirSync(dir, { withFileTypes: true }); } catch { return out; }
+  for (const d of names) {
+    if (!d.isDirectory() || SKIP_DIRS.has(d.name) || d.name.startsWith('.')) continue;
+    const sub = join(dir, d.name);
+    if (existsSync(join(sub, 'package-lock.json')) && !existsSync(join(sub, 'node_modules'))) out.push(sub);
+    nestedLocks(sub, depth + 1, out);
+  }
+  return out;
+}
+
 // ── args ──
 function parseArgs(argv) {
   const a = { root: join(dirname(fileURLToPath(import.meta.url)), '..', '..'), list: false, dryRun: false, pick: null, worktrees: join(tmpdir(), 'fournee-upgrade'), help: false };
@@ -241,12 +255,18 @@ function upgrade(app, now, worktreesDir, dryRun) {
   if (app.how.test && existsSync(join(p.cwd, 'package.json')) && !existsSync(join(p.cwd, 'node_modules'))) {
     let pkg = {};
     try { pkg = JSON.parse(readFileSync(join(p.cwd, 'package.json'), 'utf8')); } catch { /* unreadable: skip install */ }
-    const hasDeps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length > 0;
+    // npm workspaces keep their packages in the workspace folders, so a root with none of its own still needs the install
+    const hasDeps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).length > 0 || !!pkg.workspaces;
     if (hasDeps) {
       const lock = existsSync(join(p.cwd, 'package-lock.json'));
       const cmd = lock ? 'npm ci --no-audit --no-fund' : 'npm install --no-save --no-package-lock --no-audit --no-fund';
       const inst = shell(cmd, p.cwd, env);
       if (!inst.ok) report.installNote = `${cmd} failed (exit ${inst.status}); tests may fail: ${inst.out.slice(-400)}`;
+    }
+    // a tool folder with its own lockfile (e.g. scripts/look-check) that the tests run: install it the same way
+    for (const sub of nestedLocks(p.cwd)) {
+      const inst = shell('npm ci --no-audit --no-fund', sub, env);
+      if (!inst.ok) report.installNote = (report.installNote ? report.installNote + '\n' : '') + `npm ci in ${relative(p.cwd, sub)} failed (exit ${inst.status}); tests may fail`;
     }
   }
 
