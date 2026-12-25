@@ -3,8 +3,9 @@
 //  V2 every result passes every contract (the same checks as the gallery's looks); names are '<notch> <n>'
 //  V3 the same seed gives the same looks; different seeds give different ones; an item's seed rebuilds it alone
 //  V4 a missing bg, accent or button falls back like the panel's Build does
-//  M1 monoPlus: every role but the accent family, the button, status (ok/warn/bad), series and tags is a grey (OKLCH chroma ≤ 0.012) tinted toward
-//     the one colour's hue, the look stays light or dark, the accent and button keep that colour's hue, all readable
+//  M1 monoPlus: the accent family and the button keep the one colour; status keeps green, amber and red, muted
+//     (chroma ≤ 0.07); tags and series are greys a lightness step apart; every other role is a grey (OKLCH chroma
+//     ≤ 0.012) tinted toward the one colour's hue; the look stays light or dark; all readable
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -91,7 +92,9 @@ for (const st of [{ bg: '#0E0B1A', a: '#FF3EA5', b: '#00E5FF' }, { bg: '#1F3FBF'
 }
 
 // M1 Greys + one colour
-const KEEP = (n) => n === 'button' || n === 'button-hover' || n === 'accent' || n.startsWith('accent-') || /^(ok|warn|bad)(-|$)/.test(n) || /^(series|tag)-/.test(n);
+const KEEP = (n) => n === 'button' || n === 'button-hover' || n === 'accent' || n.startsWith('accent-');
+const STATUS = { ok: 150, warn: 80, bad: 28 }, isStatus = (n) => /^(ok|warn|bad)(-|$)/.test(n), STEPPED = /^(tag|series)-\d+$/;
+let stepPairs = 0;
 const looks = G.presets().map((p) => ({ name: p.name, colors: p.colors }));
 const ones = ['#FF3EA5', '#1D4ED8', '#2E7D4F', '#B45309', '#00E5FF', '#6B2D5C', '#444444'];
 let greyChecked = 0;
@@ -103,11 +106,23 @@ for (const look of looks) {
     expect(!bad.length, 'M1 passes every contract', look.name, one, bad);
     expect(C.isDark(m.bg) === C.isDark(look.colors.bg), 'M1 keeps light or dark', look.name, one, look.colors.bg, '→', m.bg);
     for (const n of roleNames) {
-      if (KEEP(n)) continue;
+      if (KEEP(n) || isStatus(n)) continue;
       greyChecked++;
       const q = F.oklch(m[n]);
       expect(q[1] <= 0.012, 'M1 grey', look.name, one, n, m[n], q[1].toFixed(4));
       if (H[1] > 0.06 && q[1] > 0.004) expect(gap(H[2], q[2]) <= 25, 'M1 tinted toward the colour', look.name, one, n, m[n], q[2].toFixed(0), H[2].toFixed(0));
+    }
+    for (const [n, hue] of Object.entries(STATUS)) {
+      const q = F.oklch(m[n]);
+      expect(q[1] >= 0.03 && q[1] <= 0.075, 'M1 status muted but coloured', look.name, one, n, m[n], q[1].toFixed(3));
+      expect(gap(hue, q[2]) <= 25, 'M1 status keeps its meaning hue', look.name, one, n, m[n], q[2].toFixed(0));
+    }
+    for (const group of ['tag', 'series']) {
+      const ls = roleNames.filter((n) => STEPPED.test(n) && n.startsWith(group + '-')).map((n) => F.oklch(m[n])[0]);
+      for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++) {
+        stepPairs++;
+        expect(Math.abs(ls[i] - ls[j]) >= 0.025, 'M1 a lightness step apart', look.name, one, group, i + 1, j + 1, ls[i].toFixed(3), ls[j].toFixed(3));
+      }
     }
     if (H[1] > 0.06) {
       for (const n of ['accent', 'button']) {
@@ -133,5 +148,5 @@ for (const look of looks) {
   expect(same, 'gallery.js alone gives the same variations and monoPlus as with fills.js');
 }
 
-console.log(fails ? `FAIL: ${fails} failures` : `PASS: ${made} variations (${measured} hue bands measured) all readable and seeded; monoPlus on ${looks.length} looks × ${ones.length} colours (${greyChecked} grey roles checked)`);
+console.log(fails ? `FAIL: ${fails} failures` : `PASS: ${made} variations (${measured} hue bands measured) all readable and seeded; monoPlus on ${looks.length} looks × ${ones.length} colours (${greyChecked} grey roles, ${stepPairs} tag and series pairs checked)`);
 if (fails) process.exitCode = 1;
