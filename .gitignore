@@ -36,3 +36,7 @@ Claude outputs/
 
 # private proposal drafts (never publish)
 docs/proposals/
+
+# tally: everything under .tally/ is local except the team config (ADR-009)
+.tally/*
+!.tally/config.toml
