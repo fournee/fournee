@@ -1,0 +1,10 @@
+{
+  // The Fournée catalog's home: catalog/site (built by build.mjs) as static files.
+  // Publish with `npm run publish:catalog` from the repo root; a push to GitHub doesn't publish it.
+  "name": "fournee-catalog",
+  "compatibility_date": "2026-04-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "site", "not_found_handling": "none" },
+  "routes": [{ "pattern": "fournee.lushharmonics.com", "custom_domain": true }]
+}

@@ -1,7 +1,8 @@
 // The Fournée catalog in a real browser (Chromium): every page has the one Fournée bar (five links, the current page
 // marked), light/dark switches and is remembered across pages, the bar stays at the top when scrolled, the Frosting
 // section's own row sits under it, the four steps work, nothing errors or 404s, nothing scrolls sideways on a phone.
-// Usage: node catalog/build.mjs && node catalog/test.mjs
+// Also the page left at the old GitHub address: it forwards each old link to the same page at the new one.
+// Usage: node catalog/build.mjs && node catalog/test.mjs   (CATALOG_URL=https://…/ checks a running copy instead)
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { join, extname, dirname } from 'node:path';
@@ -17,7 +18,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404); res.end(); }
 });
 await new Promise((r) => server.listen(0, r));
-const base = `http://localhost:${server.address().port}/`;
+const local = `http://localhost:${server.address().port}/`, base = process.env.CATALOG_URL || local;
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('  FAIL ' + m); } };
 const PAGES = [['', 'Home'], ['frosting/', 'Frosting'], ['fontdant.html', 'Fontdant'], ['spec.html', 'Spec'], ['steps.html', 'The four steps']];
 
@@ -151,6 +152,16 @@ for (const [w, h, tag] of [[1280, 900, 'desk'], [390, 844, 'phone']]) {
   await ctx.close();
 }
 { const c = await b.newContext({ viewport: { width: 1440, height: 900 } }); await checkFaces(c, 1440, 'wide'); await checkMode(c, 1440, 'wide'); await c.close(); }
+{
+  const c = await b.newContext(), page = await readFile(join(here, 'forward', 'index.html'), 'utf8'), home = 'https://fournee.lushharmonics.com/';
+  await c.route(home + '**', (r) => r.fulfill({ contentType: 'text/html', body: 'new' }));
+  await c.route(local + '**', (r) => r.fulfill({ contentType: 'text/html', body: page }));
+  for (const [from, to] of [['fournee', ''], ['fournee/', ''], ['fournee/frosting/', 'frosting/'], ['fournee/fontdant.html#library', 'fontdant.html#library'], ['Fournee/steps.html?a=1', 'steps.html?a=1'], ['fournee//evil.example/', 'evil.example/']]) {
+    const p = await c.newPage(); await p.goto(local + from).catch(() => {}); await p.waitForURL(home + '**', { timeout: 5000 }).catch(() => {});
+    ok(p.url() === home + to, `old address ${from} forwards to ${home + to} (${p.url()})`); await p.close();
+  }
+  await c.close();
+}
 await b.close(); server.close();
 console.log((fails ? 'FAIL' : 'PASS') + ': the Fournée catalog: one bar on every page, light/dark everywhere, sticky, phone width');
 if (fails) process.exit(1);

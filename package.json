@@ -14,6 +14,7 @@
     "test:kitchen": "npm --prefix kitchen test",
     "catalog": "npm --prefix frosting run catalog",
     "test:catalog": "node catalog/build.mjs && node catalog/test.mjs",
+    "publish:catalog": "npm run test:catalog && npx --yes wrangler@4 deploy --config catalog/wrangler.jsonc",
     "test:delivery": "npm --prefix delivery test",
     "test:worker": "npm --prefix colours-worker test",
     "install:delivery": "npm --prefix delivery ci",

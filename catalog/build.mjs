@@ -1,5 +1,5 @@
 // The Fournée catalog: one site for the whole design system. Assembles catalog/site/ from the pages here plus
-// Fournée's built files (host it anywhere static; catalog/wrangler.example.jsonc is a Cloudflare template):
+// Fournée's built files (host it anywhere static; catalog/wrangler.jsonc puts it on Cloudflare):
 //   index.html     what Fournée is and where things live
 //   frosting/      the Frosting catalog (frosting/scripts/catalog.mjs builds it; copied in as is)
 //   fontdant.html  type presets with samples, the size ladder per mode, the font library
@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), site = join(here, 'site');
 rmSync(site, { recursive: true, force: true });
 mkdirSync(site, { recursive: true });
-writeFileSync(join(site, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-cache\n');
+// no-transform on the pages: Cloudflare then serves them exactly as built, with no script of its own added
+writeFileSync(join(site, '_headers'), '/*\n  Cache-Control: no-cache\n' + ['/', '/frosting/', '/fontdant', '/spec', '/steps'].map((p) => `${p}\n  Cache-Control: no-transform\n`).join(''));
 
 if (process.argv.includes('--placeholder')) {
   writeFileSync(join(site, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Fournée</title><p>Fournée catalog: coming up.</p>\n');

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Fournée catalog has moved</title>
+<!-- What fournee.github.io/fournee/ serves (pages.yml, as index.html and 404.html): every old address goes to the
+     same page at the new one, keeping its ?query and #part. -->
+<script>
+var to = 'https://fournee.lushharmonics.com/' + location.pathname.replace(/^\/fournee(\/|$)/i, '').replace(/^\/+/, '') + location.search + location.hash;
+location.replace(to);
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=https://fournee.lushharmonics.com/"></noscript>
+</head>
+<body>
+<p>The Fournée catalog has moved to <a id="go" href="https://fournee.lushharmonics.com/">fournee.lushharmonics.com</a>.</p>
+<script>document.getElementById('go').href = to;</script>
+</body>
+</html>

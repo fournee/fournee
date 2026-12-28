@@ -103,7 +103,7 @@ export function checkUrl(raw) {
 async function get(url, accept, timeoutMs) {
   try {
     return await fetch(url.toString(), {
-      headers: { Accept: accept, 'User-Agent': 'fournee-colours/1.0 (+https://fournee.github.io/fournee/)' },
+      headers: { Accept: accept, 'User-Agent': 'fournee-colours/1.0 (+https://fournee.lushharmonics.com/)' },
       redirect: 'follow',
       signal: AbortSignal.timeout(timeoutMs),
     });

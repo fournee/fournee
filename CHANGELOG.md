@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **The catalog has moved** to [fournee.lushharmonics.com](https://fournee.lushharmonics.com/). Every old
+  `fournee.github.io/fournee/` link forwards to the same page there.
+
 ## v1.9.1 · 25 Dec 2026
 
 Greys + one colour, made calmer and easier to see. No role, contract, preset look or library entry changes value; an

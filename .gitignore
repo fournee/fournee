@@ -8,8 +8,6 @@ __pycache__/
 catalog/site/
 
 # secrets / local config (machine-specific settings go in .env; see .env.example)
-# your own hosting config (template: catalog/wrangler.example.jsonc)
-catalog/wrangler.jsonc
 .env
 .env.*
 !.env.example

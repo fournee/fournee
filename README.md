@@ -19,7 +19,7 @@ accessibility rules before it ships.
 | [**Kitchen**](kitchen/) | The shared parts: the recipe format, the store, **the pass** (checks a look against WCAG 2.2 and 20 other standards, and suggests a nearby colour that would pass), Sprinkles, and the four-step panel |
 | [**Delivery**](delivery/) | The same recipe in plain HTML, React, Svelte, Electron, pywebview, Qt and tkinter, plus a [DTCG](https://www.designtokens.org/) 2025.10 export |
 
-The **[catalog](https://fournee.github.io/fournee/)** shows all of it live, including a playground where you build a look in four steps (Frosting →
+The **[catalog](https://fournee.lushharmonics.com/)** shows all of it live, including a playground where you build a look in four steps (Frosting →
 Fontdant → Spec → Expo) and take the recipe with you.
 
 ## Try it
@@ -96,7 +96,7 @@ Electron (`ELECTRON_PATH`). Copy [`.env.example`](.env.example) to `.env` to set
 | [`fontdant/`](fontdant/) | type roles ([`type-tokens.json`](fontdant/type-tokens.json)), fit, font library, the Fontdant tab |
 | [`kitchen/`](kitchen/) | recipe format, store, the pass, standards, Sprinkles, the panel shell and steps |
 | [`delivery/`](delivery/) | wrappers and exports |
-| [`catalog/`](catalog/) | the catalog site (`node catalog/build.mjs`; published to GitHub Pages on every push to `main`) |
+| [`catalog/`](catalog/) | the catalog site (`node catalog/build.mjs`; published with `npm run publish:catalog`; the old GitHub Pages address forwards) |
 | [`docs/research/`](docs/research/) | research notes behind the standards and gradients |
 | [`docs/decisions/`](docs/decisions/) | design decisions (ADRs) |
 
