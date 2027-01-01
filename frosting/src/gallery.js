@@ -104,6 +104,7 @@
     { name: 'Berry Smoothie', scheme: 'tri', bg: '#FBF4FA', a: '#7E2E84', b: '#C2610F' },
     { name: 'Coral Reef', scheme: 'split', bg: '#FFF6F2', a: '#1F7A8C', b: '#E8553F' },
     { name: 'Bold Cobalt', scheme: 'tet', bg: '#1F3FBF', a: '#FFD447', b: '#FFD447' },
+    { name: 'Starship', scheme: 'dark', bg: '#000000', a: '#28C5FE', b: '#F77881', p: '#6B8BB1' },
   ];
   /* Brand looks: an organisation's own colours on the roles, exact rather than derived (research Nov 2026,
      docs/research/standards/nasa-cern.md). Where a brand colour fails as text, the role uses a darker

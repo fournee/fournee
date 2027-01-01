@@ -25,6 +25,7 @@
     { name: 'Marquee',      faces: { display: 'bebas-neue',          text: 'inter',             mono: 'jetbrains-mono' } },
     { name: 'Studio',       faces: { display: 'bricolage-grotesque', text: 'manrope',           mono: 'geist-mono' } },
     { name: 'Gallery',      faces: { display: 'syne',                text: 'inter',             mono: 'space-mono' } },
+    { name: 'Starship',     faces: { display: 'big-shoulders',       text: 'oswald',            mono: 'jetbrains-mono' } },
     // brand looks (research Nov 2026, nasa-cern.md): the organisations' own web faces, all open-licence
     { name: 'NASA Horizon', faces: { display: 'inter',               text: 'public-sans',       mono: 'dm-mono' }, standard: 'nasa' },
     { name: 'CERN',         faces: { display: 'roboto',              text: 'roboto',            mono: 'jetbrains-mono' }, standard: 'cern' },

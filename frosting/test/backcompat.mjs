@@ -25,7 +25,8 @@ expect(names.every((n) => T.light[n] === fx.light[n] && T.dark[n] === fx.dark[n]
 const looks = {};
 G.presets().forEach((p) => { looks['preset:' + p.name] = p.colors; });
 for (let s = 0; s < 300; s++) looks['lucky:' + s] = G.lucky(s).colors;
-expect(same(Object.keys(looks), Object.keys(fx.looks)), 'the same looks exist');
+// (looks added since are fine: the old ones must all still be there, in the same order)
+expect(same(Object.keys(looks).filter((k) => k in fx.looks), Object.keys(fx.looks)), 'every v1.2.0 look still exists, in the same order');
 Object.entries(fx.looks).forEach(([k, want]) => {
   const got = looks[k]; if (!got) return;
   expect(names.every((n) => got[n] === want[n]), `look ${k}: the 26 role values are unchanged`);

@@ -4,6 +4,9 @@
 
 - **The catalog has moved** to [fournee.lushharmonics.com](https://fournee.lushharmonics.com/). Every old
   `fournee.github.io/fournee/` link forwards to the same page there.
+- **A new ready-made look, Starship**, in both galleries. Colour: black, sky blue, coral pink and slate. Type: Big
+  Shoulders titles over Oswald text. Together they give the feel of a starship console. No existing role, contract,
+  preset look or library entry changes value.
 
 ## v1.9.1 · 25 Dec 2026
 
