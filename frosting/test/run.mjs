@@ -30,6 +30,9 @@ locks.forEach((bg) => {
 });
 const names = new Set(G.PRESETS.map((p) => p.name));
 if (names.size !== G.PRESETS.length) { fails++; console.log('FAIL preset names must be unique'); }
+// Starship's four colours were picked by hand: fitting must leave them exactly as chosen
+const ship = G.presets().find((p) => p.name === 'Starship').colors;
+if (ship.bg !== '#000000' || ship.accent !== '#28C5FE' || ship.button !== '#F77881' || ship['progress-fill'] !== '#6B8BB1') { fails++; console.log('FAIL Starship keeps its chosen colours', ship); }
 const roleNames = T.roles.map((r) => r.name);
 G.presets().forEach((p) => { const missing = roleNames.filter((r) => !p.colors[r]); if (missing.length) { fails++; console.log('FAIL preset', p.name, 'missing', missing); } });
 
